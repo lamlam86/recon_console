@@ -1,0 +1,35 @@
+# secrets and local configuration
+.env
+config.json
+*.key
+*.pem
+
+# scan data, databases, backups, reports with real findings
+/data/
+/dist/
+/backups/
+/screenshots/
+/Claude outputs/
+/docs/hinh_chuong2/
+/docs/superpowers/
+reports/recon-task-*.md
+recon-report*.md
+web/src/lib/reports-data.ts
+
+# build output and logs
+node_modules/
+.next/
+web/out/
+server/webui/dist/
+__pycache__/
+.venv/
+*.log
+*.exe
+*.zip
+*.tgz
+*.dump
+*.tsbuildinfo
+*.docx
+*.bak
+*.new
+/artex

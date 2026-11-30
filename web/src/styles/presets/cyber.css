@@ -1,0 +1,105 @@
+/* ── Cyber preset — arjun-9696/security-dashboard inspired ──────────────────
+   Dark theme: near-black bg, indigo-blue accent (#426CFF), dark cards
+   Converted from hex to oklch for Tailwind v4 compatibility
+   ─────────────────────────────────────────────────────────────────────────── */
+
+:root:root {
+  --radius: 0.375rem;
+
+  /* Background: #171717 → oklch(0.118 0 0) */
+  --background:        #171717;
+
+  /* Foreground: #FFFFFF */
+  --foreground:        oklch(0.985 0 0);
+
+  /* Card: #2A2A2A → oklch(0.195 0 0) */
+  --card:              #2a2a2a;
+  --card-foreground:   oklch(0.985 0 0);
+
+  /* Popover — slightly lighter than card */
+  --popover:           #2a2a2a;
+  --popover-foreground: oklch(0.985 0 0);
+
+  /* Primary accent: #426CFF → oklch(0.517 0.218 265) */
+  --primary:           #426cff;
+  --primary-foreground: oklch(0.985 0 0);
+
+  /* Secondary: #232323 container → oklch(0.162 0 0) */
+  --secondary:         #333333;
+  --secondary-foreground: oklch(0.72 0 0);
+
+  /* Muted: #2A2A2A cards area */
+  --muted:             #3d3d3d;
+  --muted-foreground:  #a1a1aa;
+
+  /* Accent: same indigo-blue */
+  --accent:            #333333;
+  --accent-foreground: oklch(0.985 0 0);
+
+  /* Destructive: red */
+  --destructive:       oklch(0.577 0.245 27);
+  --destructive-foreground: oklch(0.985 0 0);
+
+  /* Border: #3D3D3D → oklch(0.283 0 0) */
+  --border:            #3d3d3d;
+  --input:             #3d3d3d;
+
+  /* Ring: indigo accent with opacity */
+  --ring:              oklch(0.517 0.218 265 / 0.5);
+
+  --card-hover:        #333333;
+
+  /* Charts */
+  --chart-1:           #426cff;
+  --chart-2:           oklch(0.72 0.19 145);      /* emerald */
+  --chart-3:           oklch(0.78 0.15 85);       /* amber */
+  --chart-4:           oklch(0.68 0.19 310);      /* purple */
+  --chart-5:           oklch(0.60 0.20 25);       /* red */
+
+  /* Sidebar: #212121 → oklch(0.153 0 0) */
+  --sidebar:           #212121;
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary:   #426cff;
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent:    #333333;
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border:    #3d3d3d;
+  --sidebar-ring:      oklch(0.517 0.218 265 / 0.4);
+
+  /* Subtle shadow with blue tint */
+  --shadow-sm: 0 1px 3px oklch(0 0 0 / 0.4);
+  --shadow-md: 0 4px 16px oklch(0 0 0 / 0.5), 0 1px 4px oklch(0.517 0.218 265 / 0.06);
+  --shadow-lg: 0 8px 32px oklch(0 0 0 / 0.6), 0 2px 8px oklch(0.517 0.218 265 / 0.08);
+}
+
+/* Active navigation item: solid accent fill, as in the template */
+:root:root [data-sidebar="menu-button"][data-active]:not([data-active="false"]) {
+  background: #426cff;
+  color: #fff;
+}
+
+/* Sidebar modelled on the security-dashboard template: sans text, roomy rows */
+.app-sidebar {
+  font-family: var(--font-inter), var(--font-geist), "Segoe UI", system-ui, sans-serif;
+}
+
+.app-sidebar [data-sidebar="menu"] {
+  gap: 8px;
+}
+
+.app-sidebar [data-sidebar="content"] [data-sidebar="menu-button"] {
+  height: 40px;
+  gap: 12px;
+  padding-inline: 12px;
+  font-size: 15px;
+}
+
+.app-sidebar [data-sidebar="content"] [data-sidebar="menu-button"] svg {
+  width: 19px;
+  height: 19px;
+}
+
+[data-collapsible="icon"] .app-sidebar [data-sidebar="content"] [data-sidebar="menu-button"],
+.app-sidebar[data-collapsible="icon"] [data-sidebar="menu-button"] {
+  padding-inline: 6px !important;
+}
