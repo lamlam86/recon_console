@@ -5,9 +5,9 @@ import (
 	"time"
 
 	"github.com/Autumn-27/norma/llm"
-	"github.com/hypnguyen1209/V-ARTEX/agent"
-	"github.com/hypnguyen1209/V-ARTEX/db"
-	"github.com/hypnguyen1209/V-ARTEX/llmrec/llmpool"
+	"github.com/lamlam86/recon_console/agent"
+	"github.com/lamlam86/recon_console/db"
+	"github.com/lamlam86/recon_console/llmrec/llmpool"
 )
 
 // Server LLM failover wiring (docs/llm-pool-design.md):

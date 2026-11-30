@@ -29,7 +29,7 @@ Notable changes to this project are recorded here, following [Keep a Changelog](
 
 - **Fixed bypassing masks by changing the destination while retaining credentials (critical)**: Configuration merging preserved all omitted keys. Changing only the address silently made the server send stored credentials to any destination. A changed destination now requires every credential field to be explicit: supply a new value or an empty value to remove it.
 - **Fixed unescaped untrusted content in Markdown channels**: Model-generated vulnerability titles and summaries, and asset URLs from scans, could render as clickable external links in DingTalk / WeCom / Feishu. Image syntax could trigger client requests that exposed readers' IPs. Content is now flattened to one line and Markdown metacharacters are escaped at each channel's rendering boundary, rather than in the shared title function.
-- **Fixed SSRF through delivery addresses**: Loopback, internal, and cloud metadata addresses previously accepted deliveries; the first 200 bytes of a failed response entered `last_error` and delivery history, creating a semi-blind read primitive. Protection now applies at **dial time**, covering DNS rebinding, and cross-host redirects are rejected. Loopback and link-local addresses require explicit `ARTEX_NOTIFY_ALLOW_LOCAL=1`; RFC1918 private networks remain allowed for common self-hosted internal SMTP relays.
+- **Fixed SSRF through delivery addresses**: Loopback, internal, and cloud metadata addresses previously accepted deliveries; the first 200 bytes of a failed response entered `last_error` and delivery history, creating a semi-blind read primitive. Protection now applies at **dial time**, covering DNS rebinding, and cross-host redirects are rejected. Loopback and link-local addresses require explicit `LNARC_NOTIFY_ALLOW_LOCAL=1`; RFC1918 private networks remain allowed for common self-hosted internal SMTP relays.
 - **Fixed notification credentials leaking through errors**: DingTalk's `access_token`, WeCom's `key`, and Telegram's bot token appear in URLs. Failed deliveries exposed the full URL through `last_error`, delivery history, server logs, and frontend messages. Redaction now retains only `scheme://host` and the underlying cause.
 - **Fixed silent loss when truncated digests marked the whole batch delivered**: Omitted findings appeared neither in the message nor in failures, while history showed success. Digests now pack **whole entries**, mark only included entries delivered, and requeue the rest for the next message without consuming retries. The header reports how many remain.
 - **Fixed minimum-severity typos silently disabling filtering**: An unknown `min_severity` such as `hgih` had ordinal 0, making the check always true and sending every finding when users expected only high severity. The write path now validates values and lists allowed options.
@@ -410,13 +410,13 @@ Notable changes to this project are recorded here, following [Keep a Changelog](
 #### Added
 
 - Added **one-click updates in the UI**: A Version & Updates card in System Settings and a top-bar notice for new versions. The flow downloads the release → verifies `SHA256SUMS` → smoke-tests → stages → exits so the supervisor can replace the binary and restart, then refreshes the page.
-- Added supervisor scripts `start.sh` / `start.bat` as the official startup entry points, included in releases and Docker images (`install.sh` unchanged). They restart based on exit codes and forward SIGTERM to artex. Verification and replacement logic stay in Go, keeping scripts simple.
+- Added supervisor scripts `start.sh` / `start.bat` as the official startup entry points, included in releases and Docker images (`install.sh` unchanged). They restart based on exit codes and forward SIGTERM to ln-arc. Verification and replacement logic stay in Go, keeping scripts simple.
 - Automatic failure recovery: Failed verification or smoke tests discard the replacement and keep the current version. Three consecutive startup failures roll back to the previous version. Settings also offer manual rollback; database schema changes are not rolled back.
 - Updates accept only GitHub domains and require HTTPS, with a fixed release source. Development builds disable one-click updates. GitHub queries are cached for 30 minutes to prevent top-bar checks from exhausting API quotas.
 
 #### Known Limitations
 
-- In Docker, updates replace only the program; toolchains stay unchanged and container recreation restores the bundled version. Use `docker compose pull artex` when needed.
+- In Docker, updates replace only the program; toolchains stay unchanged and container recreation restores the bundled version. Use `docker compose pull ln-arc` when needed.
 - Release `skills/` are not synchronized; newly added built-in skills do not become available automatically.
 - Updating restarts the program and interrupts running tasks.
 
@@ -640,7 +640,7 @@ Notable changes to this project are recorded here, following [Keep a Changelog](
 
 #### Added
 
-- Added `reset-password.sh` to reset the administrator password (fixed username `ARTEX`), supporting local / docker deployments. Specify connection details or load them from `--dsn`/`$ARTEX_PG_DSN`/`config.json`. Database `pgcrypto` generates a login-compatible bcrypt hash and writes `settings.auth.password_hash`, taking effect without restart. Passwords pass through environment variables rather than process argv and are escaped against injection.
+- Added `reset-password.sh` to reset the administrator password (fixed username `LN-ARC`), supporting local / docker deployments. Specify connection details or load them from `--dsn`/`$LNARC_PG_DSN`/`config.json`. Database `pgcrypto` generates a login-compatible bcrypt hash and writes `settings.auth.password_hash`, taking effect without restart. Passwords pass through environment variables rather than process argv and are escaped against injection.
 
 ### Contributors
 
@@ -735,7 +735,7 @@ Notable changes to this project are recorded here, following [Keep a Changelog](
 - LLM configuration uses profile cards and a right-side editing drawer, with Pool rotation order, priorities, exclusions, health, and recovery controls.
 - Chain-exhaustion messages wrap on narrow screens; current-model icons in session lists become text labels beside the current session title with full tooltips.
 - Task roles resolve LLMs in order: Agent binding → task profile chain → global. Explicitly bound roles always use their bound model; unbound roles use the task chain, falling back globally only when the chain is empty.
-- Empty outbound proxy settings mean direct access, no longer falling back to `HTTP_PROXY`/`HTTPS_PROXY` (explicit `ARTEX_LLM_PROXY` is unchanged). Proxy inputs support authenticated `socks5://user:pass@host:port`.
+- Empty outbound proxy settings mean direct access, no longer falling back to `HTTP_PROXY`/`HTTPS_PROXY` (explicit `LNARC_LLM_PROXY` is unchanged). Proxy inputs support authenticated `socks5://user:pass@host:port`.
 
 #### Fixed
 
@@ -886,13 +886,13 @@ Notable changes to this project are recorded here, following [Keep a Changelog](
 - [@Autumn-27](https://github.com/Autumn-27)
 - [@neouks](https://github.com/neouks)
 
-[Unreleased]: https://github.com/hypnguyen1209/V-ARTEX/compare/v0.3.10...HEAD
-[0.3.10]: https://github.com/hypnguyen1209/V-ARTEX/compare/v0.3.9...v0.3.10
-[0.3.9]: https://github.com/hypnguyen1209/V-ARTEX/compare/v0.3.8...v0.3.9
-[0.3.8]: https://github.com/hypnguyen1209/V-ARTEX/compare/v0.3.7...v0.3.8
-[0.3.7]: https://github.com/hypnguyen1209/V-ARTEX/compare/v0.3.6...v0.3.7
-[0.3.6]: https://github.com/hypnguyen1209/V-ARTEX/compare/v0.3.5...v0.3.6
-[0.3.5]: https://github.com/hypnguyen1209/V-ARTEX/compare/v0.3.4...v0.3.5
-[0.3.4]: https://github.com/hypnguyen1209/V-ARTEX/compare/v0.3.3...v0.3.4
-[0.3.3]: https://github.com/hypnguyen1209/V-ARTEX/compare/v0.3.2...v0.3.3
-[0.3.2]: https://github.com/hypnguyen1209/V-ARTEX/compare/v0.3.1...v0.3.2
+[Unreleased]: https://github.com/lamlam86/recon_console/compare/v0.3.10...HEAD
+[0.3.10]: https://github.com/lamlam86/recon_console/compare/v0.3.9...v0.3.10
+[0.3.9]: https://github.com/lamlam86/recon_console/compare/v0.3.8...v0.3.9
+[0.3.8]: https://github.com/lamlam86/recon_console/compare/v0.3.7...v0.3.8
+[0.3.7]: https://github.com/lamlam86/recon_console/compare/v0.3.6...v0.3.7
+[0.3.6]: https://github.com/lamlam86/recon_console/compare/v0.3.5...v0.3.6
+[0.3.5]: https://github.com/lamlam86/recon_console/compare/v0.3.4...v0.3.5
+[0.3.4]: https://github.com/lamlam86/recon_console/compare/v0.3.3...v0.3.4
+[0.3.3]: https://github.com/lamlam86/recon_console/compare/v0.3.2...v0.3.3
+[0.3.2]: https://github.com/lamlam86/recon_console/compare/v0.3.1...v0.3.2

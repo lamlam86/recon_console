@@ -17,15 +17,15 @@ func testPaths(t *testing.T) Paths {
 	dir := t.TempDir()
 	return Paths{
 		Dir:     dir,
-		Current: filepath.Join(dir, "artex"),
-		New:     filepath.Join(dir, "artex.new"),
-		Sum:     filepath.Join(dir, "artex.new.sha256"),
-		Old:     filepath.Join(dir, "artex.old"),
-		Marker:  filepath.Join(dir, "artex.upgrade.json"),
+		Current: filepath.Join(dir, "ln-arc"),
+		New:     filepath.Join(dir, "ln-arc.new"),
+		Sum:     filepath.Join(dir, "ln-arc.new.sha256"),
+		Old:     filepath.Join(dir, "ln-arc.old"),
+		Marker:  filepath.Join(dir, "ln-arc.upgrade.json"),
 	}
 }
 
-// fakeBin writes an executable shell script as a stand-in for artex. smokeTest
+// fakeBin writes an executable shell script as a stand-in for ln-arc. smokeTest
 // only runs -h and checks the exit code, avoiding a slower real compilation.
 func fakeBin(t *testing.T, path, marker string, exitCode int) {
 	t.Helper()
@@ -42,7 +42,7 @@ func itoa(n int) string {
 	return string(rune('0' + n))
 }
 
-// stage writes artex.new and its checksum to model a staged update.
+// stage writes ln-arc.new and its checksum to model a staged update.
 func stage(t *testing.T, p Paths, marker string, exitCode int) {
 	t.Helper()
 	fakeBin(t, p.New, marker, exitCode)
@@ -72,11 +72,11 @@ func requireUnix(t *testing.T) {
 }
 
 func TestReleaseSourceMatchesModuleRepository(t *testing.T) {
-	if Repo != "hypnguyen1209/V-ARTEX" {
-		t.Fatalf("Repo = %q, want hypnguyen1209/V-ARTEX", Repo)
+	if Repo != "lamlam86/recon_console" {
+		t.Fatalf("Repo = %q, want lamlam86/recon_console", Repo)
 	}
-	if latestURL != "https://api.github.com/repos/hypnguyen1209/V-ARTEX/releases/latest" {
-		t.Fatalf("latestURL = %q, want the V-ARTEX release endpoint", latestURL)
+	if latestURL != "https://api.github.com/repos/lamlam86/recon_console/releases/latest" {
+		t.Fatalf("latestURL = %q, want the LN-ARC release endpoint", latestURL)
 	}
 }
 
@@ -170,13 +170,13 @@ func TestApplyStagedHappyPath(t *testing.T) {
 		t.Error("State must be Pending after installation")
 	}
 	if !strings.Contains(readAll(t, p.Current), "new") {
-		t.Error("artex must be replaced by the new version")
+		t.Error("ln-arc must be replaced by the new version")
 	}
 	if !strings.Contains(readAll(t, p.Old), "old") {
-		t.Error("Old version must be backed up as artex.old")
+		t.Error("Old version must be backed up as ln-arc.old")
 	}
 	if _, err := os.Stat(p.New); !os.IsNotExist(err) {
-		t.Error("artex.new must be gone after installation")
+		t.Error("ln-arc.new must be gone after installation")
 	}
 	if _, err := os.Stat(p.Sum); !os.IsNotExist(err) {
 		t.Error("Checksum file must be removed after installation")
@@ -301,18 +301,18 @@ func TestParseSums(t *testing.T) {
 		winSum   = "ABCDEF0000000000000000000000000000000000000000000000000000000000"
 	)
 	// sha256sum separates fields with two spaces; shasum binary mode prefixes the filename with *.
-	raw := linuxSum + "  artex-0.3.8-linux-amd64.zip\n" +
-		winSum + " *artex-0.3.8-windows-amd64.zip\n" +
+	raw := linuxSum + "  ln-arc-0.3.8-linux-amd64.zip\n" +
+		winSum + " *ln-arc-0.3.8-windows-amd64.zip\n" +
 		"\n" +
 		"garbage line\n" + // Two fields, but the first is not a digest
-		"deadbeef  artex-0.3.8-darwin-arm64.zip\n" // Incorrect digest length
+		"deadbeef  ln-arc-0.3.8-darwin-arm64.zip\n" // Incorrect digest length
 
 	out := parseSums(raw)
-	if out["artex-0.3.8-linux-amd64.zip"] != linuxSum {
+	if out["ln-arc-0.3.8-linux-amd64.zip"] != linuxSum {
 		t.Errorf("Incorrect linux entry: %v", out)
 	}
 	// Normalize digests to lowercase to avoid false mismatches.
-	if got := out["artex-0.3.8-windows-amd64.zip"]; got != strings.ToLower(winSum) {
+	if got := out["ln-arc-0.3.8-windows-amd64.zip"]; got != strings.ToLower(winSum) {
 		t.Errorf("Incorrect windows entry (strip * prefix and lowercase digest): %q", got)
 	}
 	if len(out) != 2 {
@@ -322,7 +322,7 @@ func TestParseSums(t *testing.T) {
 
 func TestExtractBinaryFindsNestedEntry(t *testing.T) {
 	if runtime.GOOS == "windows" {
-		t.Skip("Archive basename is artex.exe on Windows; this case uses Unix naming")
+		t.Skip("Archive basename is ln-arc.exe on Windows; this case uses Unix naming")
 	}
 	dir := t.TempDir()
 	zipPath := filepath.Join(dir, "release.zip")
@@ -332,12 +332,12 @@ func TestExtractBinaryFindsNestedEntry(t *testing.T) {
 		t.Fatal(err)
 	}
 	zw := zip.NewWriter(f)
-	// Use the real artex-<version>-<os>-<arch>/artex archive layout plus unrelated files.
+	// Use the real ln-arc-<version>-<os>-<arch>/ln-arc archive layout plus unrelated files.
 	for name, body := range map[string]string{
-		"artex-0.3.8-linux-amd64/README.md":           "readme",
-		"artex-0.3.8-linux-amd64/skills/a.md":         "skill",
-		"artex-0.3.8-linux-amd64/artex":               "#!/bin/sh\nexit 0\n",
-		"artex-0.3.8-linux-amd64/config.example.json": "{}",
+		"ln-arc-0.3.8-linux-amd64/README.md":           "readme",
+		"ln-arc-0.3.8-linux-amd64/skills/a.md":         "skill",
+		"ln-arc-0.3.8-linux-amd64/ln-arc":              "#!/bin/sh\nexit 0\n",
+		"ln-arc-0.3.8-linux-amd64/config.example.json": "{}",
 	} {
 		w, err := zw.Create(name)
 		if err != nil {
@@ -357,7 +357,7 @@ func TestExtractBinaryFindsNestedEntry(t *testing.T) {
 		t.Fatalf("extractBinary: %v", err)
 	}
 	if got := readAll(t, dst); !strings.Contains(got, "exit 0") {
-		t.Errorf("Extracted content is not the artex executable: %q", got)
+		t.Errorf("Extracted content is not the ln-arc executable: %q", got)
 	}
 	info, err := os.Stat(dst)
 	if err != nil {
@@ -376,7 +376,7 @@ func TestExtractBinaryMissingEntry(t *testing.T) {
 		t.Fatal(err)
 	}
 	zw := zip.NewWriter(f)
-	w, _ := zw.Create("artex-0.3.8-linux-amd64/README.md")
+	w, _ := zw.Create("ln-arc-0.3.8-linux-amd64/README.md")
 	_, _ = w.Write([]byte("readme"))
 	_ = zw.Close()
 	f.Close()
@@ -389,7 +389,7 @@ func TestExtractBinaryMissingEntry(t *testing.T) {
 func TestCheckURLRejectsNonGitHub(t *testing.T) {
 	bad := []string{
 		"http://github.com/x",           // Non-HTTPS
-		"https://evil.com/artex.zip",    // Host outside allowlist
+		"https://evil.com/ln-arc.zip",   // Host outside allowlist
 		"https://github.com.evil.com/x", // Deceptive host suffix
 		"https://raw.githubusercontent.com.evil.com/x",
 	}
@@ -413,12 +413,12 @@ func TestCheckURLRejectsNonGitHub(t *testing.T) {
 }
 
 func TestAssetNameMatchesBuildScript(t *testing.T) {
-	// Match build.sh package_binary exactly: artex-<version>-<os>-<arch>.zip with no v prefix.
+	// Match build.sh package_binary exactly: ln-arc-<version>-<os>-<arch>.zip with no v prefix.
 	// Even one wrong character prevents one-click updates on every platform.
-	if got := AssetName("v0.3.8", "linux", "amd64"); got != "artex-0.3.8-linux-amd64.zip" {
+	if got := AssetName("v0.3.8", "linux", "amd64"); got != "ln-arc-0.3.8-linux-amd64.zip" {
 		t.Errorf("AssetName = %q", got)
 	}
-	if got := AssetName("0.3.8", "windows", "amd64"); got != "artex-0.3.8-windows-amd64.zip" {
+	if got := AssetName("0.3.8", "windows", "amd64"); got != "ln-arc-0.3.8-windows-amd64.zip" {
 		t.Errorf("AssetName = %q", got)
 	}
 }

@@ -9,7 +9,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/hypnguyen1209/V-ARTEX/db"
+	"github.com/lamlam86/recon_console/db"
 )
 
 // maxChatUpload caps a single chat-attachment upload request (memory + spill).

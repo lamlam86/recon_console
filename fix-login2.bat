@@ -16,10 +16,10 @@ echo [OK] Done
 echo.
 
 echo Step 2: Starting backend with admin123 password...
-set ARTEX_PG_DSN=postgres://artex:change-me-please@localhost:5432/artex?sslmode=disable
-set ARTEX_ADMIN_PASSWORD=admin123
-set ARTEX_CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000,http://192.168.100.1:3000
-start "" cmd /c "title LN-ARC Backend && set ARTEX_PG_DSN=postgres://artex:change-me-please@localhost:5432/artex?sslmode=disable && set ARTEX_ADMIN_PASSWORD=admin123 && set ARTEX_CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000,http://192.168.100.1:3000 && "%~dp0dist\artex-windows-amd64\lnai.exe" 2>&1 || (echo BACKEND CRASHED && pause)"
+set LNARC_PG_DSN=postgres://lnarc:change-me-please@localhost:5432/lnarc?sslmode=disable
+set LNARC_ADMIN_PASSWORD=admin123
+set LNARC_CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000,http://192.168.100.1:3000
+start "" cmd /c "title LN-ARC Backend && set LNARC_PG_DSN=postgres://lnarc:change-me-please@localhost:5432/lnarc?sslmode=disable && set LNARC_ADMIN_PASSWORD=admin123 && set LNARC_CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000,http://192.168.100.1:3000 && "%~dp0dist\ln-arc-windows-amd64\lnai.exe" 2>&1 || (echo BACKEND CRASHED && pause)"
 timeout /t 4 /noq >nul
 echo [OK] Backend starting on port 8787
 echo.

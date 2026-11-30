@@ -10,7 +10,7 @@ Language variants are grouped by base name:
 
 Sources (reports/ wins over a task directory with the same task id):
   reports/*.md
-  dist/artex-windows-amd64/data/tasks/<id>/recon-report.md
+  dist/ln-arc-windows-amd64/data/tasks/<id>/recon-report.md
   data/tasks/<id>/recon-report.md
 
 Usage:
@@ -131,7 +131,7 @@ def main() -> int:
     # Task-directory reports are added only when reports/ has no entry for that task.
     covered_tasks = {g["taskId"] for g in groups.values() if g["taskId"]}
     for base in (
-        os.path.join(ROOT, "dist", "artex-windows-amd64", "data", "tasks"),
+        os.path.join(ROOT, "dist", "ln-arc-windows-amd64", "data", "tasks"),
         os.path.join(ROOT, "data", "tasks"),
     ):
         if not os.path.isdir(base):

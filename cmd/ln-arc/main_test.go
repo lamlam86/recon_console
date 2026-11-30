@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hypnguyen1209/V-ARTEX/agent"
-	"github.com/hypnguyen1209/V-ARTEX/config"
+	"github.com/lamlam86/recon_console/agent"
+	"github.com/lamlam86/recon_console/config"
 )
 
 func TestShutdownContextPreservesNamedCause(t *testing.T) {
@@ -136,9 +136,9 @@ func TestJWTKeyDir(t *testing.T) {
 		{name: "trimmed override", env: " \t/app/auth \n", want: "/app/auth"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			t.Setenv("ARTEX_JWT_KEY_DIR", tc.env)
+			t.Setenv("LNARC_JWT_KEY_DIR", tc.env)
 			if tc.unset {
-				if err := os.Unsetenv("ARTEX_JWT_KEY_DIR"); err != nil {
+				if err := os.Unsetenv("LNARC_JWT_KEY_DIR"); err != nil {
 					t.Fatal(err)
 				}
 			}

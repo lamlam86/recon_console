@@ -12,8 +12,8 @@ import (
 	"github.com/Autumn-27/norma/permission"
 	actool "github.com/Autumn-27/norma/tool"
 	"github.com/Autumn-27/norma/transcript"
-	"github.com/hypnguyen1209/V-ARTEX/db"
-	"github.com/hypnguyen1209/V-ARTEX/intercept"
+	"github.com/lamlam86/recon_console/db"
+	"github.com/lamlam86/recon_console/intercept"
 )
 
 // Planner is the event-driven LLM planner (docs §4.3): each time the asset or

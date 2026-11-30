@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# ARTEX updater: ① Docker update (pull images and recreate)  ② Local update (rebuild the binary)
+# LN-ARC updater: ① Docker update (pull images and recreate)  ② Local update (rebuild the binary)
 # Complements install.sh: install handles initial deployment; update upgrades to a new version.
-# Database migration needs no manual step: artex idempotently reruns schema.sql at each startup
+# Database migration needs no manual step: ln-arc idempotently reruns schema.sql at each startup
 # (including ADD COLUMN/CREATE INDEX IF NOT EXISTS). Restarting applies migrations; data in pgdata, ./data, and ./skills is unaffected.
 set -euo pipefail
 cd "$(cd "$(dirname "$0")" && pwd)"
@@ -27,26 +27,26 @@ update_docker(){
     || die "docker / docker compose not found; deploy with ./install.sh first"
   [ -f .env ] || die ".env not found; run ./install.sh for the initial deployment first"
 
-  # Optional: use a specific version tag (blank keeps ARTEX_TAG from .env, defaulting to latest)
+  # Optional: use a specific version tag (blank keeps LNARC_TAG from .env, defaulting to latest)
   local tag; tag="$(ask 'Target image tag (Enter to keep .env / latest)' '')"
   if [ -n "$tag" ]; then
-    if grep -q '^ARTEX_TAG=' .env; then
-      sed -i.bak "s|^ARTEX_TAG=.*|ARTEX_TAG=${tag}|" .env && rm -f .env.bak
+    if grep -q '^LNARC_TAG=' .env; then
+      sed -i.bak "s|^LNARC_TAG=.*|LNARC_TAG=${tag}|" .env && rm -f .env.bak
     else
-      printf '\nARTEX_TAG=%s\n' "$tag" >> .env
+      printf '\nLNARC_TAG=%s\n' "$tag" >> .env
     fi
-    ok "Set ARTEX_TAG to ${tag}"
+    ok "Set LNARC_TAG to ${tag}"
   fi
 
-  # Update only artex: postgres is pinned to 16-alpine, so pulling it wastes bandwidth,
-  # and major version changes can break compatibility. Since artex depends_on postgres,
-  # up artex starts postgres if needed and keeps an already running instance without recreating it.
-  info "Pulling the new image (artex only)…"
-  docker compose pull artex
-  info "Recreating and starting (artex migrates the schema automatically on restart)…"
-  docker compose up -d artex
+  # Update only ln-arc: postgres is pinned to 16-alpine, so pulling it wastes bandwidth,
+  # and major version changes can break compatibility. Since ln-arc depends_on postgres,
+  # up ln-arc starts postgres if needed and keeps an already running instance without recreating it.
+  info "Pulling the new image (ln-arc only)…"
+  docker compose pull ln-arc
+  info "Recreating and starting (ln-arc migrates the schema automatically on restart)…"
+  docker compose up -d lnarc
   ok "Update complete → http://localhost:8787"
-  info "View logs: docker compose logs -f artex"
+  info "View logs: docker compose logs -f ln-arc"
   info "Remove old images (optional): docker image prune -f"
 }
 
@@ -61,17 +61,17 @@ update_local(){
     ( cd web && npm ci && npm run build:static )
     rm -rf server/webui/dist && cp -r web/out server/webui/dist
     info "Rebuilding the single binary with embedded frontend…"
-    CGO_ENABLED=0 go build -tags embedui -trimpath -o artex ./cmd/artex
+    CGO_ENABLED=0 go build -tags embedui -trimpath -o ln-arc ./cmd/ln-arc
   else
     warn "npm not found: building the backend **without the embedded frontend** (run npm run dev separately for the frontend)"
-    CGO_ENABLED=0 go build -o artex ./cmd/artex
+    CGO_ENABLED=0 go build -o ln-arc ./cmd/ln-arc
   fi
-  ok "Build complete → ./artex"
-  warn "Restart the running artex process to apply the update (schema migration runs automatically on restart)"
+  ok "Build complete → ./ln-arc"
+  warn "Restart the running ln-arc process to apply the update (schema migration runs automatically on restart)"
 }
 
 echo "=============================="
-echo "  ARTEX update"
+echo "  LN-ARC update"
 echo "  1) Docker update (pull the new image and recreate)"
 echo "  2) Local update (rebuild with go)"
 echo "=============================="

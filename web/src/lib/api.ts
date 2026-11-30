@@ -109,7 +109,7 @@ import type {
 
 function getToken(): string | null {
   if (typeof window === "undefined") return null;
-  return localStorage.getItem("artex_token");
+  return localStorage.getItem("lnarc_token");
 }
 
 export async function http<T>(path: string, init?: RequestInit): Promise<T> {

@@ -8,7 +8,7 @@ import (
 	"fmt"
 
 	"github.com/google/uuid"
-	"github.com/hypnguyen1209/V-ARTEX/sidequestion"
+	"github.com/lamlam86/recon_console/sidequestion"
 )
 
 var ErrSideBusy = errors.New("This session already has a side question being answered")

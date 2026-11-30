@@ -105,7 +105,7 @@ const nextTurn = () => new Promise((resolve) => setImmediate(resolve));
 
 function rotationWorkflow({ storageFails = false, invalidToken = false, callbackThrows = false } = {}) {
   const events = [];
-  const stored = new Map([["artex_token", "old-jwt"]]);
+  const stored = new Map([["lnarc_token", "old-jwt"]]);
   const storage = {
     getItem: (key) => stored.get(key) ?? null,
     setItem: (key, value) => {
@@ -118,7 +118,7 @@ function rotationWorkflow({ storageFails = false, invalidToken = false, callback
       stored.delete(key);
     },
   };
-  const document = { cookie: "artex_token=old-jwt" };
+  const document = { cookie: "lnarc_token=old-jwt" };
   const window = {
     location: {
       href: "/function/tasks",
@@ -196,7 +196,7 @@ test("poll 401 received before password-change success waits for replacement bef
   await nextTurn();
   assert.equal(settled, true, "rotation completion must release the poll");
   assert.match((await poll).message, /Unauthorized/);
-  assert.equal(flow.stored.get("artex_token"), "fresh-jwt");
+  assert.equal(flow.stored.get("lnarc_token"), "fresh-jwt");
   assert.equal(flow.window.location.href, "/function/tasks");
   assert.equal(
     flow.events.some(([kind]) => kind === "success"),
@@ -220,7 +220,7 @@ test("poll 401 waits for a failed password change then expires the still-current
   await nextTurn();
   assert.equal(settled, true, "failed rotation must release the poll");
   assert.match((await poll).message, /Unauthorized/);
-  assert.equal(flow.stored.has("artex_token"), false);
+  assert.equal(flow.stored.has("lnarc_token"), false);
   assert.equal(flow.window.location.href, "/login");
   assert.equal(
     flow.events.some(([kind, message]) => kind === "error" && message.includes("offline")),
@@ -239,7 +239,7 @@ test("password endpoint 401 surfaces its error without waiting on itself or logg
     "password request must settle rather than wait for its own rotation",
   );
   assert.equal(flow.window.location.href, "/function/tasks");
-  assert.equal(flow.stored.get("artex_token"), "old-jwt");
+  assert.equal(flow.stored.get("lnarc_token"), "old-jwt");
   assert.equal(
     flow.events.some(([kind, message]) => kind === "error" && message.includes("Current password is incorrect")),
     true,
@@ -309,7 +309,7 @@ test("overlapping password rotations keep poll handling pending until both finis
   await nextTurn();
   assert.equal(settled, true);
   assert.match((await poll).message, /Unauthorized/);
-  assert.equal(flow.stored.get("artex_token"), "fresh-jwt");
+  assert.equal(flow.stored.get("lnarc_token"), "fresh-jwt");
   assert.equal(flow.window.location.href, "/function/tasks");
 });
 
@@ -370,25 +370,25 @@ test("mock password change supplies a usable replacement token", () => {
     new_password: "new-password",
   });
   assert.deepEqual(JSON.parse(JSON.stringify(result)), { ok: true, token: "mock-demo" });
-  const stored = new Map([["artex_token", "old-demo"]]);
+  const stored = new Map([["lnarc_token", "old-demo"]]);
   const auth = loadAuth({ setItem: (key, value) => stored.set(key, value) });
   assert.equal(auth.replaceToken(result.token), true);
-  assert.equal(stored.get("artex_token"), "mock-demo");
+  assert.equal(stored.get("lnarc_token"), "mock-demo");
 });
 
 test("replacement stores the fresh token in local storage and the cookie", () => {
-  const stored = new Map([["artex_token", "old-jwt"]]);
-  const document = { cookie: "artex_token=old-jwt" };
+  const stored = new Map([["lnarc_token", "old-jwt"]]);
+  const document = { cookie: "lnarc_token=old-jwt" };
   const auth = loadAuth({ setItem: (key, value) => stored.set(key, value) }, document);
   assert.equal(typeof auth.replaceToken, "function");
   assert.equal(auth.replaceToken("fresh-jwt"), true);
-  assert.equal(stored.get("artex_token"), "fresh-jwt");
-  assert.match(document.cookie, /^artex_token=fresh-jwt;/);
+  assert.equal(stored.get("lnarc_token"), "fresh-jwt");
+  assert.match(document.cookie, /^lnarc_token=fresh-jwt;/);
 });
 
 test("failed replacement removes the old token and expires the cookie", () => {
-  const stored = new Map([["artex_token", "old-jwt"]]);
-  const document = { cookie: "artex_token=old-jwt" };
+  const stored = new Map([["lnarc_token", "old-jwt"]]);
+  const document = { cookie: "lnarc_token=old-jwt" };
   const auth = loadAuth(
     {
       setItem: () => {
@@ -400,12 +400,12 @@ test("failed replacement removes the old token and expires the cookie", () => {
   );
   assert.equal(typeof auth.replaceToken, "function");
   assert.equal(auth.replaceToken("fresh-jwt"), false);
-  assert.equal(stored.has("artex_token"), false);
-  assert.match(document.cookie, /^artex_token=;.*max-age=0/);
+  assert.equal(stored.has("lnarc_token"), false);
+  assert.match(document.cookie, /^lnarc_token=;.*max-age=0/);
 });
 
 test("cookie failure after a partial replacement clears the stored token", () => {
-  const stored = new Map([["artex_token", "old-jwt"]]);
+  const stored = new Map([["lnarc_token", "old-jwt"]]);
   const writes = [];
   const auth = loadAuth(
     {
@@ -425,8 +425,8 @@ test("cookie failure after a partial replacement clears the stored token", () =>
   assert.equal(typeof auth.replaceToken, "function");
   assert.equal(auth.replaceToken("fresh-jwt"), false);
   assert.equal(writes[0], "fresh-jwt");
-  assert.equal(stored.has("artex_token"), false);
-  assert.match(writes[2], /^artex_token=;.*max-age=0/);
+  assert.equal(stored.has("lnarc_token"), false);
+  assert.match(writes[2], /^lnarc_token=;.*max-age=0/);
 });
 
 test("replacement reports failure even when clearing storage also throws", () => {
@@ -460,7 +460,7 @@ test("clearing auth expires the cookie even when local storage removal throws", 
     },
   );
   assert.throws(() => auth.clearToken(), /removal denied/);
-  assert.deepEqual(cookies, ["artex_token=; path=/; max-age=0"]);
+  assert.deepEqual(cookies, ["lnarc_token=; path=/; max-age=0"]);
 });
 
 test("partial replacement failure attempts cookie expiration even when removal throws", () => {
@@ -485,14 +485,14 @@ test("partial replacement failure attempts cookie expiration even when removal t
     events.map((event) => event[0]),
     ["store", "cookie", "remove", "cookie"],
   );
-  assert.equal(events[3][1], "artex_token=; path=/; max-age=0");
+  assert.equal(events[3][1], "lnarc_token=; path=/; max-age=0");
 });
 
 for (const token of ["", undefined, null, "   "]) {
   test(`invalid replacement token ${JSON.stringify(token)} is never stored and clears old auth`, () => {
-    const stored = new Map([["artex_token", "old-jwt"]]);
+    const stored = new Map([["lnarc_token", "old-jwt"]]);
     const writes = [];
-    const document = { cookie: "artex_token=old-jwt" };
+    const document = { cookie: "lnarc_token=old-jwt" };
     const auth = loadAuth(
       {
         setItem: (key, value) => {
@@ -505,8 +505,8 @@ for (const token of ["", undefined, null, "   "]) {
     );
     assert.equal(auth.replaceToken(token), false);
     assert.deepEqual(writes, []);
-    assert.equal(stored.has("artex_token"), false);
-    assert.equal(document.cookie, "artex_token=; path=/; max-age=0");
+    assert.equal(stored.has("lnarc_token"), false);
+    assert.equal(document.cookie, "lnarc_token=; path=/; max-age=0");
   });
 }
 
@@ -517,13 +517,13 @@ for (const [initialToken, replacement] of [
   [null, null],
 ]) {
   test(`delayed ${initialToken ? "authenticated" : "unauthenticated"} 401 ${replacement ? "preserves a newer session" : "clears the current session and redirects"}`, async () => {
-    const stored = new Map(initialToken ? [["artex_token", initialToken]] : []);
+    const stored = new Map(initialToken ? [["lnarc_token", initialToken]] : []);
     const storage = {
       getItem: (key) => stored.get(key) ?? null,
       setItem: (key, value) => stored.set(key, value),
       removeItem: (key) => stored.delete(key),
     };
-    const document = { cookie: initialToken ? `artex_token=${initialToken}` : "" };
+    const document = { cookie: initialToken ? `lnarc_token=${initialToken}` : "" };
     const window = { location: { href: "/function/tasks" } };
     const auth = loadAuth(storage, document);
     let respond;
@@ -548,10 +548,10 @@ for (const [initialToken, replacement] of [
     if (replacement) assert.equal(auth.replaceToken(replacement), true);
     respond({ status: 401, ok: false });
     await assert.rejects(pending, /Unauthorized/);
-    assert.equal(stored.get("artex_token") ?? null, replacement);
+    assert.equal(stored.get("lnarc_token") ?? null, replacement);
     assert.equal(window.location.href, replacement ? "/function/tasks" : "/login");
-    if (replacement) assert.match(document.cookie, /^artex_token=fresh-jwt;/);
-    else assert.equal(document.cookie, "artex_token=; path=/; max-age=0");
+    if (replacement) assert.match(document.cookie, /^lnarc_token=fresh-jwt;/);
+    else assert.equal(document.cookie, "lnarc_token=; path=/; max-age=0");
   });
 }
 
@@ -579,7 +579,7 @@ test("current-token 401 still expires cookies and redirects when storage removal
     fetch: async () => ({ status: 401, ok: false }),
   });
   await assert.rejects(http("/tasks"), /Unauthorized/);
-  assert.deepEqual(cookies, ["artex_token=; path=/; max-age=0"]);
+  assert.deepEqual(cookies, ["lnarc_token=; path=/; max-age=0"]);
   assert.equal(window.location.href, "/login");
 });
 
@@ -675,7 +675,7 @@ test("setup token field is accessible, required, private, first, and gates submi
   ]) {
     assert.equal(evaluate(disabled, { loading: false, setupToken, password, confirm }), expected);
   }
-  assert.match(ast.text, /docker compose logs artex/);
+  assert.match(ast.text, /docker compose logs ln-arc/);
   assert.match(ast.text, /configured setup token/);
 });
 

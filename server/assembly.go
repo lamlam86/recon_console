@@ -10,9 +10,9 @@ import (
 
 	"github.com/Autumn-27/norma/skill"
 	actool "github.com/Autumn-27/norma/tool"
-	"github.com/hypnguyen1209/V-ARTEX/agent"
-	"github.com/hypnguyen1209/V-ARTEX/db"
-	"github.com/hypnguyen1209/V-ARTEX/traffic"
+	"github.com/lamlam86/recon_console/agent"
+	"github.com/lamlam86/recon_console/db"
+	"github.com/lamlam86/recon_console/traffic"
 )
 
 // wireAgentAugment connects the PG agent_visibility table into the agent runtime:

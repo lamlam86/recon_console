@@ -32,7 +32,7 @@ Model conversations, returned objects, engineering assertions, and Qwen's origin
 | TypeScript and production build | Passed | `npx tsc --noEmit`, `npm run build` |
 | New frontend module Biome checks | Passed | `biome check`, three new modules |
 
-Reproduce with `ARTEX_PG_DSN` pointing only to a disposable test database:
+Reproduce with `LNARC_PG_DSN` pointing only to a disposable test database:
 
 ```sh
 go test -race ./agent ./db ./server ./sidequestion ./llmrec ./llmpool \

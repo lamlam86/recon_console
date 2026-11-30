@@ -253,7 +253,7 @@ export default function LogsPage() {
               const body =
                 l.tag && l.text.startsWith(`[${l.tag}]`) ? l.text.slice(l.tag.length + 2).trimStart() : l.text;
               // Cosmetic rebrand: the running backend still logs its old names.
-              const display = body.replaceAll("LN-AI", "LN-ARC").replaceAll("ARTEX", "LN-ARC");
+              const display = body.replaceAll("LN-AI", "LN-ARC").replaceAll("LN-ARC", "LN-ARC");
               return (
                 <div key={l.seq} className="flex items-start gap-2 px-1 py-0.5 hover:bg-muted/40">
                   <span className={cn("mt-1.5 size-1.5 shrink-0 rounded-full", levelDot[l.level])} />

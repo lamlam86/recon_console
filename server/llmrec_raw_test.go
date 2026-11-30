@@ -11,8 +11,8 @@ import (
 
 	"github.com/Autumn-27/norma/llm"
 	"github.com/Autumn-27/norma/transcript"
-	"github.com/hypnguyen1209/V-ARTEX/agent"
-	"github.com/hypnguyen1209/V-ARTEX/llmrec"
+	"github.com/lamlam86/recon_console/agent"
+	"github.com/lamlam86/recon_console/llmrec"
 )
 
 // Full chain against a real PG: Recorder → norma provider → capturing transport

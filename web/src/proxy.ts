@@ -14,7 +14,7 @@ export function proxy(request: NextRequest) {
     const skip = pathname === "/" || AUTH_PAGES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
     return skip ? NextResponse.redirect(new URL("/function/tasks", request.url)) : NextResponse.next();
   }
-  const token = request.cookies.get("artex_token")?.value;
+  const token = request.cookies.get("lnarc_token")?.value;
   const isAuthPage = AUTH_PAGES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
   // Unauthenticated: redirect to login.

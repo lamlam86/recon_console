@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/hypnguyen1209/V-ARTEX/db"
-	"github.com/hypnguyen1209/V-ARTEX/notify"
+	"github.com/lamlam86/recon_console/db"
+	"github.com/lamlam86/recon_console/notify"
 )
 
 // Global settings keys stored in settings; no new table needed.
@@ -18,7 +18,7 @@ const (
 	// Channels being configured is what actually enables the feature.
 	settingNotifyEnabled = "notify_enabled"
 	// settingNotifyPublicBaseURL is the public URL for finding detail links
-	// (for example https://artex.example.com); empty omits the link button.
+	// (for example https://ln-arc.example.com); empty omits the link button.
 	// No other public URL setting is available to reuse.
 	settingNotifyPublicBaseURL = "notify_public_base_url"
 	// settingNotifyDigestMinutes is the digest period in minutes.

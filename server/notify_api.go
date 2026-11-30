@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hypnguyen1209/V-ARTEX/db"
-	"github.com/hypnguyen1209/V-ARTEX/notify"
+	"github.com/lamlam86/recon_console/db"
+	"github.com/lamlam86/recon_console/notify"
 )
 
 // Notification HTTP APIs. All routes are behind requireAuth (see Handler()),
@@ -449,7 +449,7 @@ func notifyTestMessage(baseURL string) notify.Message {
 			VulnClass: "Connectivity test",
 			Severity:  "low",
 			Summary:   "This is a test message from an LN-AI notification channel. Receiving it confirms the channel configuration works.",
-			Assets:    []string{"artex.example.com"},
+			Assets:    []string{"ln-arc.example.com"},
 			DetailURL: baseURL,
 		}},
 		HomeURL: baseURL,

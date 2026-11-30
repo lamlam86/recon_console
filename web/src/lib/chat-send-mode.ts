@@ -9,7 +9,7 @@ import { getLocalStorageValue, setLocalStorageValue } from "@/lib/local-storage.
 // Issue #39: version 0.3.2 changed Ctrl+Enter to Enter; this restores the old shortcut as an option.
 export type ChatSendMode = "enter" | "ctrl-enter";
 
-export const CHAT_SEND_MODE_KEY = "artex_chat_send_mode";
+export const CHAT_SEND_MODE_KEY = "lnarc_chat_send_mode";
 export const DEFAULT_CHAT_SEND_MODE: ChatSendMode = "enter";
 
 export const CHAT_SEND_MODE_OPTIONS: { value: ChatSendMode; label: string }[] = [

@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/hypnguyen1209/V-ARTEX/selfupdate"
+	"github.com/lamlam86/recon_console/selfupdate"
 )
 
 // HTTP surface for one-click updates. selfupdate owns downloading, verification, and binary replacement.
@@ -122,7 +122,7 @@ type updateProgress struct {
 // updateHub holds update progress and broadcasts it to SSE subscribers.
 //
 // running is also the mutex: another POST /api/update/apply returns 409 during an update,
-// preventing concurrent goroutines writing the same artex.new.
+// preventing concurrent goroutines writing the same ln-arc.new.
 type updateHub struct {
 	mu      sync.Mutex
 	running bool
@@ -311,7 +311,7 @@ func (s *Server) updateApply(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 202, map[string]any{"ok": true, "target": rel.TagName})
 }
 
-// updateRollback returns to the previous binary backed up as artex.old.
+// updateRollback returns to the previous binary backed up as ln-arc.old.
 func (s *Server) updateRollback(w http.ResponseWriter, r *http.Request) {
 	if _, running := updHub.snapshot(); running {
 		writeErr(w, 409, "Update in progress; cannot roll back")

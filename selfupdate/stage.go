@@ -36,7 +36,7 @@ const (
 // Progress sends progress to the frontend. pct is 0–100 during download and -1 in other phases.
 type Progress func(ph Phase, pct int, msg string)
 
-// Stage downloads and verifies the platform release archive, then stages its binary as artex.new.
+// Stage downloads and verifies the platform release archive, then stages its binary as ln-arc.new.
 // SHA256SUMS covers ZIPs rather than bare binaries, preserving compatibility with
 // existing releases and CI. Archives also include skills/ for possible future synchronization,
 // at the cost of downloading a few hundred extra KB. On success, the caller shuts down
@@ -218,7 +218,7 @@ func get(ctx context.Context, c *http.Client, rawURL string) (io.ReadCloser, err
 	if err := checkURL(req.URL); err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "artex-selfupdate")
+	req.Header.Set("User-Agent", "ln-arc-selfupdate")
 	resp, err := c.Do(req)
 	if err != nil {
 		return nil, err
@@ -230,13 +230,13 @@ func get(ctx context.Context, c *http.Client, rawURL string) (io.ReadCloser, err
 	return resp.Body, nil
 }
 
-// extractBinary extracts artex from the release archive. Its layout is
-// artex-<version>-<os>-<arch>/artex; matching the basename avoids duplicating a
+// extractBinary extracts ln-arc from the release archive. Its layout is
+// ln-arc-<version>-<os>-<arch>/ln-arc; matching the basename avoids duplicating a
 // version-dependent path and failing the whole update on a naming mismatch.
 func extractBinary(zipPath, dst string) error {
-	want := "artex"
+	want := "ln-arc"
 	if runtime.GOOS == "windows" {
-		want = "artex.exe"
+		want = "ln-arc.exe"
 	}
 	zr, err := zip.OpenReader(zipPath)
 	if err != nil {
@@ -278,7 +278,7 @@ func extractBinary(zipPath, dst string) error {
 // checkWritable verifies directory permissions before downloading tens of MB,
 // so non-root installs or system directories fail early rather than at replacement.
 func checkWritable(dir string) error {
-	probe, err := os.CreateTemp(dir, ".artex-update-probe-*")
+	probe, err := os.CreateTemp(dir, ".ln-arc-update-probe-*")
 	if err != nil {
 		return fmt.Errorf("Program directory %s is not writable; automatic update unavailable (check permissions or update manually): %w", dir, err)
 	}

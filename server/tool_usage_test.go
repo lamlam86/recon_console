@@ -8,8 +8,8 @@ import (
 
 	actool "github.com/Autumn-27/norma/tool"
 
-	"github.com/hypnguyen1209/V-ARTEX/agent"
-	"github.com/hypnguyen1209/V-ARTEX/db"
+	"github.com/lamlam86/recon_console/agent"
+	"github.com/lamlam86/recon_console/db"
 )
 
 type recordingToolUsage struct {

@@ -1,5 +1,5 @@
-# ARTEX Tencent TSec Benchmark evaluation image: build + run locally in one step.
-# Independent of the production docker-compose.yml (multiple services: artex+postgres).
+# LN-ARC Tencent TSec Benchmark evaluation image: build + run locally in one step.
+# Independent of the production docker-compose.yml (multiple services: ln-arc+postgres).
 # Usage:
 #   cp bench/.env.example bench/.env   # Set LLM_API_KEY / BENCHMARK_TOKEN, etc.
 #   docker compose -f docker-compose.bench.yml up --build      # Build and run in the foreground (view logs)
@@ -9,12 +9,12 @@
 # Browser: http://localhost:8787 (log in with ADMIN_PASSWORD)
 
 services:
-  artex-bench:
+  ln-arc-bench:
     build:
       context: .
       dockerfile: Dockerfile.bench
-    image: artex-bench:latest
-    container_name: artex-bench
+    image: ln-arc-bench:latest
+    container_name: ln-arc-bench
     env_file:
       - bench/.env
     # Share the host network stack to reach target networks available to the host/VPN directly.
@@ -24,4 +24,4 @@ services:
     restart: "no"
 
 volumes:
-  artex_bench_data:
+  lnarc_bench_data:

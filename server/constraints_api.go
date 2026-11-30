@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/hypnguyen1209/V-ARTEX/db"
+	"github.com/lamlam86/recon_console/db"
 )
 
 // Manual CRUD for the overview constraint manager and injection settings.

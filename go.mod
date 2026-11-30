@@ -1,4 +1,4 @@
-module github.com/hypnguyen1209/V-ARTEX
+module github.com/lamlam86/recon_console
 
 go 1.26.3
 

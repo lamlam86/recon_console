@@ -9,7 +9,7 @@ import (
 	"strings"
 
 	actool "github.com/Autumn-27/norma/tool"
-	"github.com/hypnguyen1209/V-ARTEX/db"
+	"github.com/lamlam86/recon_console/db"
 )
 
 // Platform operations for built-in Auto: create/edit skills, custom tools, and MCP.

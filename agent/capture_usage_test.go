@@ -8,7 +8,7 @@ import (
 
 	"github.com/Autumn-27/norma/agentcore"
 	"github.com/Autumn-27/norma/llm"
-	"github.com/hypnguyen1209/V-ARTEX/db"
+	"github.com/lamlam86/recon_console/db"
 )
 
 type captureUsageProvider struct {

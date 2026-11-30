@@ -16,7 +16,7 @@ import { auth } from "@/lib/auth";
 
 // The backend login account is fixed (hidden from the UI). Rebranding the
 // product to LN-ARC does not change the credential the server expects yet.
-const AUTH_USERNAME = "ARTEX";
+const AUTH_USERNAME = "LN-ARC";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -268,7 +268,7 @@ export default function LoginPage() {
               <p className="rounded-lg border bg-muted/40 p-3 pl-7 text-xs">
                 LN-ARC is a derivative work based on the open-source{" "}
                 <a
-                  href="https://github.com/hypnguyen1209/V-ARTEX"
+                  href="https://github.com/lamlam86/recon_console"
                   target="_blank"
                   rel="noreferrer"
                   className="font-medium text-foreground underline underline-offset-4"

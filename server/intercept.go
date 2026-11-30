@@ -12,10 +12,10 @@ import (
 	"strings"
 
 	"github.com/Autumn-27/norma/llm"
-	"github.com/hypnguyen1209/V-ARTEX/db"
-	"github.com/hypnguyen1209/V-ARTEX/guard"
-	"github.com/hypnguyen1209/V-ARTEX/intercept"
-	"github.com/hypnguyen1209/V-ARTEX/llmrec"
+	"github.com/lamlam86/recon_console/db"
+	"github.com/lamlam86/recon_console/guard"
+	"github.com/lamlam86/recon_console/intercept"
+	"github.com/lamlam86/recon_console/llmrec"
 )
 
 // judgeWorkerLane is the usage-ledger "worker" label for intercept fallback-judge

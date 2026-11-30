@@ -14,7 +14,7 @@ func TestCORSPreservesSameOriginBrowserRequests(t *testing.T) {
 	}{
 		{"local-http", "http://127.0.0.1:8787/api/auth/login", "http://127.0.0.1:8787", true},
 		{"local-hostname", "http://localhost:8787/api/auth/login", "http://LOCALHOST:8787", true},
-		{"direct-tls", "https://artex.example.com/api/auth/login", "https://ARTEX.example.com", true},
+		{"direct-tls", "https://ln-arc.example.com/api/auth/login", "https://LN-ARC.example.com", true},
 		{"different-port", "http://127.0.0.1:8787/api/auth/login", "http://127.0.0.1:5173", false},
 		{"different-scheme", "http://127.0.0.1:8787/api/auth/login", "https://127.0.0.1:8787", false},
 		{"different-host", "http://127.0.0.1:8787/api/auth/login", "http://localhost:8787", false},

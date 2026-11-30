@@ -7,7 +7,7 @@ finishes a task. This watcher notices new or changed reports and runs
 
 Watched sources (same set as sync_web.py):
   reports/*.md
-  dist/artex-windows-amd64/data/tasks/<id>/recon-report.md
+  dist/ln-arc-windows-amd64/data/tasks/<id>/recon-report.md
   data/tasks/<id>/recon-report.md
 
 Usage:
@@ -27,7 +27,7 @@ SYNC = os.path.join(ROOT, "reports", "sync_web.py")
 
 SOURCES = [
     os.path.join(ROOT, "reports", "*.md"),
-    os.path.join(ROOT, "dist", "artex-windows-amd64", "data", "tasks", "*", "recon-report.md"),
+    os.path.join(ROOT, "dist", "ln-arc-windows-amd64", "data", "tasks", "*", "recon-report.md"),
     os.path.join(ROOT, "data", "tasks", "*", "recon-report.md"),
 ]
 

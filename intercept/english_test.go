@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hypnguyen1209/V-ARTEX/db"
+	"github.com/lamlam86/recon_console/db"
 )
 
 func TestJudgeActionLabelsEnglish(t *testing.T) {
@@ -19,9 +19,9 @@ func TestJudgeActionLabelsEnglish(t *testing.T) {
 }
 
 func TestJudgeEnglishModelPrefix(t *testing.T) {
-	dsn := os.Getenv("ARTEX_PG_DSN")
+	dsn := os.Getenv("LNARC_PG_DSN")
 	if dsn == "" {
-		t.Skip("requires isolated ARTEX_PG_DSN")
+		t.Skip("requires isolated LNARC_PG_DSN")
 	}
 	d, err := db.Open(dsn)
 	if err != nil {

@@ -20,9 +20,9 @@ import (
 // default. These can expose local administration ports or cloud metadata at
 // 169.254.169.254. A compromised admin session can read response excerpts through
 // last_error and delivery history, providing a partly blind read primitive.
-// Local SMTP relays are legitimate, so ARTEX_NOTIFY_ALLOW_LOCAL=1 explicitly opts in.
+// Local SMTP relays are legitimate, so LNARC_NOTIFY_ALLOW_LOCAL=1 explicitly opts in.
 // AllowLocalTargetsEnv also lets tests opt into local httptest receivers.
-const AllowLocalTargetsEnv = "ARTEX_NOTIFY_ALLOW_LOCAL"
+const AllowLocalTargetsEnv = "LNARC_NOTIFY_ALLOW_LOCAL"
 
 func allowLocalTargets() bool {
 	v := strings.TrimSpace(os.Getenv(AllowLocalTargetsEnv))

@@ -14,10 +14,10 @@ import (
 	"time"
 )
 
-// smokeEnv makes the smoke-test subprocess skip Bootstrap. Although its artex.new
+// smokeEnv makes the smoke-test subprocess skip Bootstrap. Although its ln-arc.new
 // executable derives separate .new-prefixed paths, explicitly skipping is clearer
 // and avoids relying on that coincidence or probing the disk unnecessarily.
-const smokeEnv = "ARTEX_SELFUPDATE_SMOKE"
+const smokeEnv = "LNARC_SELFUPDATE_SMOKE"
 
 // Action tells main how to proceed after Bootstrap.
 type Action int
@@ -39,7 +39,7 @@ type State struct {
 }
 
 // Bootstrap runs at the start of main, before listening on ports or opening the database.
-// If artex.new exists, verify and smoke-test it, then install and restart, or discard it on failure.
+// If ln-arc.new exists, verify and smoke-test it, then install and restart, or discard it on failure.
 // If only the marker remains, count a new-version startup attempt and roll back after repeated failures.
 // With neither present, start normally.
 func Bootstrap() (Action, State) {

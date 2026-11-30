@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ARTEX installer: ① All Docker  ② Build and run locally
+# LN-ARC installer: ① All Docker  ② Build and run locally
 set -euo pipefail
 cd "$(cd "$(dirname "$0")" && pwd)"
 
@@ -49,8 +49,8 @@ install_docker(){
   docker compose pull || true
   docker compose up -d
   ok "Started → http://localhost:8787"
-  info "First run: find the setup token with: docker compose logs artex"
-  info "Follow logs: docker compose logs -f artex"
+  info "First run: find the setup token with: docker compose logs ln-arc"
+  info "Follow logs: docker compose logs -f ln-arc"
 }
 
 # ── ② Build and run locally ──────────────────────────────
@@ -62,16 +62,16 @@ install_local(){
     2)
       ensure_docker
       local pw; pw="$(ask 'Postgres password (Enter to generate randomly)' "$(rand)")"
-      docker run -d --name artex-pg -p 5432:5432 \
-        -e POSTGRES_USER=artex -e POSTGRES_PASSWORD="$pw" -e POSTGRES_DB=artex \
-        -v artex-pg:/var/lib/postgresql/data postgres:16-alpine
-      DB_HOST=127.0.0.1 DB_PORT=5432 DB_USER=artex DB_PASS="$pw" DB_NAME=artex DB_SSL=disable ;;
+      docker run -d --name ln-arc-pg -p 5432:5432 \
+        -e POSTGRES_USER=lnarc -e POSTGRES_PASSWORD="$pw" -e POSTGRES_DB=lnarc \
+        -v ln-arc-pg:/var/lib/postgresql/data postgres:16-alpine
+      DB_HOST=127.0.0.1 DB_PORT=5432 DB_USER=ln-arc DB_PASS="$pw" DB_NAME=ln-arc DB_SSL=disable ;;
     *)
       DB_HOST="$(ask 'Database host' 127.0.0.1)"
       DB_PORT="$(ask 'Port' 5432)"
-      DB_USER="$(ask 'Username' artex)"
+      DB_USER="$(ask 'Username' ln-arc)"
       DB_PASS="$(ask 'Password' '')"
-      DB_NAME="$(ask 'Database name' artex)"
+      DB_NAME="$(ask 'Database name' ln-arc)"
       DB_SSL="$(ask 'sslmode (disable/require)' disable)" ;;
   esac
 
@@ -100,19 +100,19 @@ JSON
     ( cd web && npm ci && npm run build:static )
     rm -rf server/webui/dist && cp -r web/out server/webui/dist
     info "Building the single binary with embedded frontend…"
-    CGO_ENABLED=0 go build -tags embedui -trimpath -o artex ./cmd/artex
+    CGO_ENABLED=0 go build -tags embedui -trimpath -o ln-arc ./cmd/ln-arc
   else
     warn "npm not found: building the backend **without the embedded frontend** (run npm run dev separately for the frontend)"
-    CGO_ENABLED=0 go build -o artex ./cmd/artex
+    CGO_ENABLED=0 go build -o ln-arc ./cmd/ln-arc
   fi
-  ok "Build complete → ./artex"
+  ok "Build complete → ./ln-arc"
 
   info "Starting… (Ctrl-C to exit)"
-  ./artex
+  ./ln-arc
 }
 
 echo "=============================="
-echo "  ARTEX installation"
+echo "  LN-ARC installation"
 echo "  1) Install everything with Docker"
 echo "  2) Run locally (build with go)"
 echo "=============================="

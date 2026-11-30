@@ -14,8 +14,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/hypnguyen1209/V-ARTEX/intercept"
 	"github.com/Autumn-27/norma/hook"
+	"github.com/lamlam86/recon_console/intercept"
 )
 
 // AuditEntry records one gated tool call.
@@ -123,7 +123,7 @@ func (g *Guard) applyIntercept(ctx context.Context, ev hook.Event) hook.Result {
 	return hook.Result{}
 }
 
-// systemBlockMessage frames an intercept block as an ARTEX platform-governance
+// systemBlockMessage frames an intercept block as an LN-ARC platform-governance
 // decision so the agent does not mistake it for a target-side defense.
 //
 // The bare reasons ("Tool execution prohibited" / "User rejected") read exactly like a WAF/403 on
@@ -136,7 +136,7 @@ func (g *Guard) applyIntercept(ctx context.Context, ev hook.Event) hook.Result {
 // Audit/history rows keep the raw reason (see Interceptor.Log); only the
 // model-facing tool_result carries this framing.
 func systemBlockMessage(reason string) string {
-	return "[ARTEX platform control, not target defense] This call was blocked by the platform. " +
+	return "[LN-ARC platform control, not target defense] This call was blocked by the platform. " +
 		"Reason: " + reason + ". This operation is prohibited."
 }
 

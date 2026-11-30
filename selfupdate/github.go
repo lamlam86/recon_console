@@ -12,7 +12,7 @@ import (
 
 // Repo is the fixed release source. Making it configurable would let anyone who
 // can change configuration execute remote code on the penetration testing platform.
-const Repo = "hypnguyen1209/V-ARTEX"
+const Repo = "lamlam86/recon_console"
 
 // latestURL selects GitHub's latest stable release, excluding prereleases and drafts.
 const latestURL = "https://api.github.com/repos/" + Repo + "/releases/latest"
@@ -93,7 +93,7 @@ func FetchLatest(ctx context.Context, c *http.Client) (*Release, error) {
 		return nil, err
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
-	req.Header.Set("User-Agent", "artex-selfupdate")
+	req.Header.Set("User-Agent", "ln-arc-selfupdate")
 
 	resp, err := c.Do(req)
 	if err != nil {
@@ -122,9 +122,9 @@ func FetchLatest(ctx context.Context, c *http.Client) (*Release, error) {
 }
 
 // AssetName returns the platform archive name, matching build.sh package_binary:
-// artex-<version>-<os>-<arch>.zip, with no v prefix in the version.
+// ln-arc-<version>-<os>-<arch>.zip, with no v prefix in the version.
 func AssetName(tag, goos, goarch string) string {
-	return fmt.Sprintf("artex-%s-%s-%s.zip", strings.TrimPrefix(tag, "v"), goos, goarch)
+	return fmt.Sprintf("ln-arc-%s-%s-%s.zip", strings.TrimPrefix(tag, "v"), goos, goarch)
 }
 
 // FindAsset looks up a release asset by name.

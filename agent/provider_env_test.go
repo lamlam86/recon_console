@@ -3,11 +3,11 @@ package agent
 import "testing"
 
 func TestFromEnvReadsSessionHeader(t *testing.T) {
-	t.Setenv("ARTEX_LLM_PROVIDER", "openai")
+	t.Setenv("LNARC_LLM_PROVIDER", "openai")
 	t.Setenv("OPENAI_API_KEY", "test-key")
-	t.Setenv("ARTEX_LLM_BASE_URL", "https://opencode.ai/inference/go/openai/v1")
-	t.Setenv("ARTEX_LLM_MODEL", "deepseek-v4.1-flash")
-	t.Setenv("ARTEX_LLM_SESSION_HEADER", " x-opencode-session ")
+	t.Setenv("LNARC_LLM_BASE_URL", "https://opencode.ai/inference/go/openai/v1")
+	t.Setenv("LNARC_LLM_MODEL", "deepseek-v4.1-flash")
+	t.Setenv("LNARC_LLM_SESSION_HEADER", " x-opencode-session ")
 
 	cfg, ok := FromEnv()
 	if !ok {
@@ -25,9 +25,9 @@ func TestFromEnvReadsSessionHeader(t *testing.T) {
 }
 
 func TestFromEnvSessionHeaderOptional(t *testing.T) {
-	t.Setenv("ARTEX_LLM_PROVIDER", "openai")
+	t.Setenv("LNARC_LLM_PROVIDER", "openai")
 	t.Setenv("OPENAI_API_KEY", "test-key")
-	t.Setenv("ARTEX_LLM_SESSION_HEADER", "")
+	t.Setenv("LNARC_LLM_SESSION_HEADER", "")
 
 	cfg, ok := FromEnv()
 	if !ok {

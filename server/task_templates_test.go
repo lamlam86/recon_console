@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hypnguyen1209/V-ARTEX/db"
+	"github.com/lamlam86/recon_console/db"
 )
 
 func TestTaskTemplateHTTPCRUD(t *testing.T) {

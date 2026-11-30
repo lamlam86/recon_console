@@ -13,9 +13,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hypnguyen1209/V-ARTEX/agent"
-	pgdb "github.com/hypnguyen1209/V-ARTEX/db"
-	"github.com/hypnguyen1209/V-ARTEX/traffic"
+	"github.com/lamlam86/recon_console/agent"
+	pgdb "github.com/lamlam86/recon_console/db"
+	"github.com/lamlam86/recon_console/traffic"
 )
 
 const taskArchivePollInterval = 2 * time.Second

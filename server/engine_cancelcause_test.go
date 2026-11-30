@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hypnguyen1209/V-ARTEX/agent"
+	"github.com/lamlam86/recon_console/agent"
 )
 
 func TestPauseCancelsWithNamedCause(t *testing.T) {

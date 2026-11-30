@@ -30,7 +30,7 @@ type ToolSeed struct {
 // Intentionally excludes SDK generic actool.DefaultTools() (Read/Write/Edit/MultiEdit/LS/Glob/
 // Grep/Bash): all agents always own them, and most instructions live in Prompt(). Overriding
 // only Description() would misleadingly override half their prose. No seed means no DB row,
-// so ToolResolve passes them through unchanged. Only ARTEX domain tools are managed in this catalog.
+// so ToolResolve passes them through unchanged. Only LN-ARC domain tools are managed in this catalog.
 func builtinToolsByAgent() map[string][]actool.CoreTool {
 	ts := NewToolSet(nil, "")
 	return map[string][]actool.CoreTool{

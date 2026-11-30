@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hypnguyen1209/V-ARTEX/db"
-	"github.com/hypnguyen1209/V-ARTEX/mcphttp"
+	"github.com/lamlam86/recon_console/db"
+	"github.com/lamlam86/recon_console/mcphttp"
 )
 
 // Asset synchronization from ScopeSentry.

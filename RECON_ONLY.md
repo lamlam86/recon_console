@@ -1,6 +1,6 @@
 # Recon-only mode
 
-This fork removes the exploitation / vulnerability workflow from ARTEX and keeps
+This fork removes the exploitation / vulnerability workflow from LN-ARC and keeps
 reconnaissance capabilities only.
 
 ## Removed
@@ -58,7 +58,7 @@ cd web && npm run build:static && cd ..
 rsync -a --delete web/out/ server/webui/dist/
 
 # backend (static, embedded UI)
-CGO_ENABLED=0 go build -tags embedui -ldflags="-s -w" -o artex ./cmd/artex
+CGO_ENABLED=0 go build -tags embedui -ldflags="-s -w" -o ln-arc ./cmd/ln-arc
 ```
 
 ## Notes

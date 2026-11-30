@@ -8,15 +8,15 @@
 #
 # Two deployment modes:
 #   local (default): connect directly from the host with psql. Connection precedence:
-#                    command-line arguments > --dsn/$ARTEX_PG_DSN > database.* in config.json
+#                    command-line arguments > --dsn/$LNARC_PG_DSN > database.* in config.json
 #   docker:          run psql inside the postgres container via `docker compose exec`
 #                    (or `docker exec`), since compose does not expose 5432 to the host by default.
 #
 # Usage examples:
 #   ./reset-password.sh                          # Local: read config.json/environment and prompt for a new password
 #   ./reset-password.sh -p 'NewPass!'            # Local: specify the new password directly
-#   ./reset-password.sh --dsn postgres://u:p@h:5432/artex
-#   ./reset-password.sh -H 127.0.0.1 -P 5433 -U autopentest -W pass -d artex
+#   ./reset-password.sh --dsn postgres://u:p@h:5432/lnarc
+#   ./reset-password.sh -H 127.0.0.1 -P 5433 -U autopentest -W pass -d lnarc
 #   ./reset-password.sh -m docker                # Docker deployment (read POSTGRES_* from .env)
 #   ./reset-password.sh -m docker -c pg-container-name --exec docker
 #
@@ -112,7 +112,7 @@ apply_config_fields() {
 
 # ---- Auto-detect mode ---------------------------------------------------------
 if [[ -z "$MODE" ]]; then
-  if [[ -n "$DSN$HOST$USER$DBNAME" || -n "${ARTEX_PG_DSN:-}" || -f "${CONFIG:-config.json}" ]]; then
+  if [[ -n "$DSN$HOST$USER$DBNAME" || -n "${LNARC_PG_DSN:-}" || -f "${CONFIG:-config.json}" ]]; then
     MODE="local"
   elif command -v docker >/dev/null 2>&1 && [[ -f docker-compose.yml ]]; then
     MODE="docker"
@@ -132,13 +132,13 @@ fi
 [[ -n "$NEWPASS" ]] || die "Password must not be empty"
 
 # Pass the password to psql via an environment variable (read with \getenv; excluded from argv/ps)
-export ARTEX_RESET_NEWPASS="$NEWPASS"
+export LNARC_RESET_NEWPASS="$NEWPASS"
 
 # Generate bcrypt in the database and upsert; :'newpw' escapes the password. CREATE EXTENSION is idempotent.
 # A role without permission to create extensions fails here (see the execution failure messages below).
 SQL=$(cat <<SQL
 \\set ON_ERROR_STOP on
-\\getenv newpw ARTEX_RESET_NEWPASS
+\\getenv newpw LNARC_RESET_NEWPASS
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 INSERT INTO settings(key, value)
 VALUES ('$PASS_KEY', crypt(:'newpw', gen_salt('bf', $BCRYPT_COST)))
@@ -148,9 +148,9 @@ SQL
 
 # ---- Execute -----------------------------------------------------------------
 if [[ "$MODE" == "local" ]]; then
-  # Connection precedence: command line > --dsn/$ARTEX_PG_DSN > config.json
+  # Connection precedence: command line > --dsn/$LNARC_PG_DSN > config.json
   if [[ -z "$DSN" && -z "$HOST$USER$DBNAME" ]]; then
-    [[ -n "${ARTEX_PG_DSN:-}" ]] && DSN="$ARTEX_PG_DSN"
+    [[ -n "${LNARC_PG_DSN:-}" ]] && DSN="$LNARC_PG_DSN"
   fi
   if [[ -z "$DSN" && -z "$HOST$USER$DBNAME" ]]; then
     cfg="${CONFIG:-config.json}"
@@ -200,13 +200,13 @@ else
     fi
   fi
 
-  # Container psql credentials: command line > POSTGRES_* in .env > compose defaults (artex)
+  # Container psql credentials: command line > POSTGRES_* in .env > compose defaults (ln-arc)
   if [[ -f .env ]]; then
     # shellcheck disable=SC1091
     set -a; . ./.env; set +a
   fi
-  DUSER="${USER:-${POSTGRES_USER:-artex}}"
-  DNAME="${DBNAME:-${POSTGRES_DB:-artex}}"
+  DUSER="${USER:-${POSTGRES_USER:-lnarc}}"
+  DNAME="${DBNAME:-${POSTGRES_DB:-lnarc}}"
   [[ -n "$DBPASS" ]] && export PGPASSWORD="$DBPASS"
   [[ -z "${PGPASSWORD:-}" && -n "${POSTGRES_PASSWORD:-}" ]] && export PGPASSWORD="$POSTGRES_PASSWORD"
 
@@ -219,10 +219,10 @@ else
   # Pass only names with -e to inherit values from the environment and keep passwords out of docker's argv.
   declare -a EXEC_CMD
   if [[ "$EXEC_KIND" == "compose" ]]; then
-    EXEC_CMD=(docker compose exec -T -e ARTEX_RESET_NEWPASS -e PGPASSWORD "$CONTAINER"
+    EXEC_CMD=(docker compose exec -T -e LNARC_RESET_NEWPASS -e PGPASSWORD "$CONTAINER"
               psql -U "$DUSER" -d "$DNAME" -v ON_ERROR_STOP=1 -q)
   else
-    EXEC_CMD=(docker exec -i -e ARTEX_RESET_NEWPASS -e PGPASSWORD "$CONTAINER"
+    EXEC_CMD=(docker exec -i -e LNARC_RESET_NEWPASS -e PGPASSWORD "$CONTAINER"
               psql -U "$DUSER" -d "$DNAME" -v ON_ERROR_STOP=1 -q)
   fi
 
@@ -231,5 +231,5 @@ else
   fi
 fi
 
-unset ARTEX_RESET_NEWPASS
+unset LNARC_RESET_NEWPASS
 echo "✓ LN-ARC administrator password reset. Log in with the new password (no service restart needed)."

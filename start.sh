@@ -1,12 +1,12 @@
 #!/bin/sh
-# ARTEX supervisor script (Linux / macOS / Docker ENTRYPOINT)
+# LN-ARC supervisor script (Linux / macOS / Docker ENTRYPOINT)
 #
 # Usage:
 #   ./start.sh                       Run in the foreground (Ctrl-C to stop)
-#   nohup ./start.sh >artex.log 2>&1 &   Run in the background
-#   ./start.sh -addr :9000           Pass extra arguments through to artex unchanged
+#   nohup ./start.sh >ln-arc.log 2>&1 &   Run in the background
+#   ./start.sh -addr :9000           Pass extra arguments through to ln-arc unchanged
 #
-# Run artex and decide whether to restart it based on its exit code.
+# Run ln-arc and decide whether to restart it based on its exit code.
 #
 #   0      Normal user stop       → Exit the loop
 #   2      Permanent failure      → Exit the loop (e.g. the listen port is already in use)
@@ -15,7 +15,7 @@
 #
 # Downloads, SHA256 verification, and binary replacement stay in Go to avoid duplicating critical
 # logic in sh and bat. Replacing the executable with a broken binary would leave this script
-# restarting it endlessly, requiring manual recovery. artex handles verification and replacement
+# restarting it endlessly, requiring manual recovery. ln-arc handles verification and replacement
 # at startup in the selfupdate package, keeping the script simple.
 set -u
 
@@ -30,8 +30,8 @@ if [ -f .env ]; then
 	set +a
 fi
 
-BIN=./artex
-[ -x "$BIN" ] || { echo "[artex] Executable not found: $BIN" >&2; exit 1; }
+BIN=./ln-arc
+[ -x "$BIN" ] || { echo "[ln-arc] Executable not found: $BIN" >&2; exit 1; }
 
 RESTART_CODE=75
 MAX_DELAY=60
@@ -39,10 +39,10 @@ MAX_DELAY=60
 child=0
 stopping=0
 
-# Forward stop signals to artex.
+# Forward stop signals to ln-arc.
 #
 # Docker requires this: docker stop only sends SIGTERM to PID 1 (this script), not its child.
-# Without forwarding, artex cannot shut down gracefully and is forcibly killed with SIGKILL
+# Without forwarding, ln-arc cannot shut down gracefully and is forcibly killed with SIGKILL
 # after 10 seconds, interrupting running tasks.
 forward() {
 	stopping=1
@@ -68,28 +68,28 @@ while :; do
 	child=0
 
 	if [ "$stopping" -eq 1 ]; then
-		echo "[artex] Stopped"
+		echo "[ln-arc] Stopped"
 		exit 0
 	fi
 
 	case "$code" in
 		0)
-			echo "[artex] Exited normally"
+			echo "[ln-arc] Exited normally"
 			exit 0
 			;;
 		2)
 			# Permanent startup failure (for example the listen port is already in
 			# use). Retrying cannot fix it and only repeats the error every backoff tick.
-			echo "[artex] Startup failed permanently; not restarting" >&2
+			echo "[ln-arc] Startup failed permanently; not restarting" >&2
 			exit 2
 			;;
 		"$RESTART_CODE")
-			# Update/rollback is ready: artex replaces the binary at the next startup (see selfupdate.Bootstrap).
-			echo "[artex] Restart requested (applying the new version)…"
+			# Update/rollback is ready: ln-arc replaces the binary at the next startup (see selfupdate.Bootstrap).
+			echo "[ln-arc] Restart requested (applying the new version)…"
 			delay=1
 			;;
 		*)
-			echo "[artex] Unexpected exit (code=$code); restarting in ${delay}s" >&2
+			echo "[ln-arc] Unexpected exit (code=$code); restarting in ${delay}s" >&2
 			sleep "$delay"
 			delay=$((delay * 2))
 			[ "$delay" -gt "$MAX_DELAY" ] && delay=$MAX_DELAY

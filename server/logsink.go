@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/hypnguyen1209/V-ARTEX/db"
+	"github.com/lamlam86/recon_console/db"
 )
 
 // LogLine is one captured backend log entry exposed by the /api/logs endpoints.

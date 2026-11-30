@@ -1,4 +1,4 @@
-// Package db is ARTEX's PostgreSQL data source (replacing the old graph SQLite file).
+// Package db is LN-ARC's PostgreSQL data source (replacing the old graph SQLite file).
 // It opens connections, applies the schema, and seeds built-in agents and the variable catalog.
 package db
 
@@ -12,9 +12,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hypnguyen1209/V-ARTEX/config"
 	"github.com/jackc/pgx/v5/pgconn"
 	_ "github.com/jackc/pgx/v5/stdlib" // pgx database/sql driver ("pgx")
+	"github.com/lamlam86/recon_console/config"
 )
 
 //go:embed schema.sql
@@ -87,7 +87,7 @@ func coordinateWithSchemaMigration(tx *sql.Tx) error {
 }
 
 // DSN resolves the PostgreSQL connection string and reports where it came from.
-// Precedence: env ARTEX_PG_DSN > config file (config.json). There is no
+// Precedence: env LNARC_PG_DSN > config file (config.json). There is no
 // built-in default — it errors if neither source is configured.
 func DSN() (dsn, source string, err error) {
 	return config.PostgresDSN()

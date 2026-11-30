@@ -13,7 +13,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKILLS = os.path.join(ROOT, "skills")
-DEPLOYED = os.path.join(ROOT, "dist", "artex-windows-amd64", "skills")
+DEPLOYED = os.path.join(ROOT, "dist", "ln-arc-windows-amd64", "skills")
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 
 

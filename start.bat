@@ -13,9 +13,9 @@ echo   Starting backend + frontend...
 echo.
 
 :: Set environment
-set ARTEX_PG_DSN=postgres://artex:change-me-please@localhost:5432/artex?sslmode=disable
-set ARTEX_ADMIN_PASSWORD=admin123
-set ARTEX_CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000,http://192.168.100.1:3000
+set LNARC_PG_DSN=postgres://lnarc:change-me-please@localhost:5432/lnarc?sslmode=disable
+set LNARC_ADMIN_PASSWORD=admin123
+set LNARC_CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000,http://192.168.100.1:3000
 
 :: Check Docker is running
 docker info >nul 2>&1
@@ -30,7 +30,7 @@ if errorlevel 1 (
 docker ps --filter "name=lnai-postgres" --format "{{.Status}}" 2>nul | findstr /i "Up" >nul
 if errorlevel 1 (
     echo [DB] Starting PostgreSQL...
-    docker start lnai-postgres 2>nul || docker run -d --name lnai-postgres -e POSTGRES_USER=artex -e POSTGRES_PASSWORD=change-me-please -e POSTGRES_DB=artex -p 5432:5432 postgres:16-alpine
+    docker start lnai-postgres 2>nul || docker run -d --name lnai-postgres -e POSTGRES_USER=lnarc -e POSTGRES_PASSWORD=change-me-please -e POSTGRES_DB=lnarc -p 5432:5432 postgres:16-alpine
     if errorlevel 1 (
         echo [ERROR] Failed to start PostgreSQL container!
         echo Press any key to exit...
@@ -44,8 +44,8 @@ if errorlevel 1 (
 )
 
 :: Check if backend binary exists
-if not exist "%~dp0dist\artex-windows-amd64\lnai.exe" (
-    echo [ERROR] Backend binary not found at dist\artex-windows-amd64\lnai.exe
+if not exist "%~dp0dist\ln-arc-windows-amd64\lnai.exe" (
+    echo [ERROR] Backend binary not found at dist\ln-arc-windows-amd64\lnai.exe
     echo Press any key to exit...
     pause >nul
     exit /b 1
@@ -53,7 +53,7 @@ if not exist "%~dp0dist\artex-windows-amd64\lnai.exe" (
 
 :: Start backend - NOW WITH VISIBLE OUTPUT
 echo [BACKEND] Starting LN-ARC backend on :8787...
-start "" cmd /c "title LN-ARC Backend && "%~dp0dist\artex-windows-amd64\lnai.exe" 2>&1 || (echo. && echo [BACKEND CRASHED] Press any key to close... && pause >nul)"
+start "" cmd /c "title LN-ARC Backend && "%~dp0dist\ln-arc-windows-amd64\lnai.exe" 2>&1 || (echo. && echo [BACKEND CRASHED] Press any key to close... && pause >nul)"
 
 timeout /t 3 /noq >nul
 

@@ -2,14 +2,14 @@
 #
 # Runtime image: install common tools and copy a precompiled Linux single binary.
 # CI's binaries job cross-compiles pure Go without QEMU and places each target's binary
-# at dist/<TARGETARCH>/artex in the build context. Multi-architecture arm64 builds only
+# at dist/<TARGETARCH>/ln-arc in the build context. Multi-architecture arm64 builds only
 # emulate the apt layer, avoiding slower emulated Next/Go compilation.
 #
 # Prepare the binary before building the image manually:
 #   cd web && npm run build:static && cd ..
 #   cp -r web/out server/webui/dist
-#   CGO_ENABLED=0 GOARCH=amd64 go build -tags embedui -o dist/amd64/artex ./cmd/artex
-#   docker build -t artex:local .
+#   CGO_ENABLED=0 GOARCH=amd64 go build -tags embedui -o dist/amd64/ln-arc ./cmd/ln-arc
+#   docker build -t ln-arc:local .
 FROM python:3.12-slim-bookworm
 ARG TARGETARCH
 # Common tools: ripgrep / curl / vim and recon utilities (adjust as needed).
@@ -45,16 +45,16 @@ RUN mkdir -p /app/.playwright && cat > /app/.playwright/cli.config.json <<'JSON'
   }
 }
 JSON
-# Precompiled binary for the target architecture (dist/amd64/artex or dist/arm64/artex)
-COPY dist/${TARGETARCH}/artex /app/artex
+# Precompiled binary for the target architecture (dist/amd64/ln-arc or dist/arm64/ln-arc)
+COPY dist/${TARGETARCH}/ln-arc /app/ln-arc
 # The supervisor restarts the process based on its exit code, allowing one-click updates to take effect.
-# It also forwards SIGTERM to artex: docker stop only signals PID 1. Without forwarding,
-# artex cannot shut down gracefully and is forcibly killed with SIGKILL after 10 seconds.
+# It also forwards SIGTERM to ln-arc: docker stop only signals PID 1. Without forwarding,
+# ln-arc cannot shut down gracefully and is forcibly killed with SIGKILL after 10 seconds.
 COPY start.sh /app/start.sh
-RUN chmod +x /app/artex /app/start.sh
+RUN chmod +x /app/ln-arc /app/start.sh
 COPY skills/ /app/skills/
 # Keep the persistent JWT key outside the browsable data workspace.
-ENV ARTEX_JWT_KEY_DIR=/app/auth
+ENV LNARC_JWT_KEY_DIR=/app/auth
 VOLUME ["/app/data", "/app/auth"]
 EXPOSE 8787 8788
 ENTRYPOINT ["/app/start.sh"]

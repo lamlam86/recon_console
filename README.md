@@ -30,7 +30,7 @@ APIs, parameters and public exposures — and produces evidence-backed reports.
 
 | Layer | Technology |
 |---|---|
-| Backend | Go 1.26+ (module `github.com/hypnguyen1209/V-ARTEX`), embedded Next.js UI optional |
+| Backend | Go 1.26+ (module `github.com/lamlam86/recon_console`), embedded Next.js UI optional |
 | Frontend | Next.js 16 / React 19 / Tailwind |
 | Database | PostgreSQL 16 |
 | LLM | Any OpenAI-compatible or Anthropic-compatible endpoint, configured in the UI or env |
@@ -50,9 +50,9 @@ APIs, parameters and public exposures — and produces evidence-backed reports.
 
 ```bat
 docker run -d --name lnai-postgres ^
-  -e POSTGRES_USER=artex ^
+  -e POSTGRES_USER=lnarc ^
   -e POSTGRES_PASSWORD=change-me-please ^
-  -e POSTGRES_DB=artex ^
+  -e POSTGRES_DB=lnarc ^
   -p 5432:5432 postgres:16-alpine
 ```
 
@@ -61,14 +61,14 @@ If the container already exists: `docker start lnai-postgres`.
 ### 2. Backend
 
 ```bat
-go build -o dist\artex-windows-amd64\lnai.exe ./cmd/artex
+go build -o dist\ln-arc-windows-amd64\lnai.exe ./cmd/ln-arc
 ```
 
 `start.bat` runs this binary and the Next.js dev server. It also exports:
 
 ```bat
-set ARTEX_PG_DSN=postgres://artex:change-me-please@localhost:5432/artex?sslmode=disable
-set ARTEX_ADMIN_PASSWORD=admin123
+set LNARC_PG_DSN=postgres://lnarc:change-me-please@localhost:5432/lnarc?sslmode=disable
+set LNARC_ADMIN_PASSWORD=admin123
 ```
 
 ### 3. Frontend
@@ -90,36 +90,36 @@ start.bat
 
 Open **http://localhost:3000**. On first run, initialize the password on
 `/setup` using the setup token from the backend console, or set
-`ARTEX_ADMIN_PASSWORD` before the first start.
+`LNARC_ADMIN_PASSWORD` before the first start.
 
 ### 5. Login
 
 The account name is fixed and hidden in the UI; enter **only the password**.
 If you forget it, run `reset-password.bat` (Windows) or `reset-password.sh`
-(Linux/macOS) and restart the backend with `ARTEX_ADMIN_PASSWORD` set.
+(Linux/macOS) and restart the backend with `LNARC_ADMIN_PASSWORD` set.
 
 ## Quick start (Linux / macOS)
 
 ```bash
 # 1. PostgreSQL
 docker run -d --name lnai-postgres \
-  -e POSTGRES_USER=artex -e POSTGRES_PASSWORD=change-me-please \
-  -e POSTGRES_DB=artex -p 5432:5432 postgres:16-alpine
+  -e POSTGRES_USER=lnarc -e POSTGRES_PASSWORD=change-me-please \
+  -e POSTGRES_DB=lnarc -p 5432:5432 postgres:16-alpine
 
 # 2. Backend + frontend
 cd web && npm install && cd ..
-go build -o artex ./cmd/artex
+go build -o ln-arc ./cmd/ln-arc
 
-export ARTEX_PG_DSN='postgres://artex:change-me-please@localhost:5432/artex?sslmode=disable'
-export ARTEX_ADMIN_PASSWORD='admin123'
-./artex -addr 127.0.0.1:8787 -proxy 127.0.0.1:8788
+export LNARC_PG_DSN='postgres://lnarc:change-me-please@localhost:5432/lnarc?sslmode=disable'
+export LNARC_ADMIN_PASSWORD='admin123'
+./ln-arc -addr 127.0.0.1:8787 -proxy 127.0.0.1:8788
 
 # 3. Frontend (another terminal)
 cd web && npx next dev
 ```
 
-`./start.sh` is the supervisor variant: it loads `.env` and restarts `./artex`
-on crash. It expects the binary at `./artex`.
+`./start.sh` is the supervisor variant: it loads `.env` and restarts `./ln-arc`
+on crash. It expects the binary at `./ln-arc`.
 
 ## Single binary (embedded UI)
 
@@ -132,11 +132,11 @@ npm run build:static
 cd ..
 rm -rf server/webui/dist
 cp -r web/out server/webui/dist
-CGO_ENABLED=0 go build -tags embedui -ldflags="-s -w" -o artex ./cmd/artex
+CGO_ENABLED=0 go build -tags embedui -ldflags="-s -w" -o ln-arc ./cmd/ln-arc
 ```
 
-Run `./artex` and open `http://127.0.0.1:8787`. On Windows, the equivalent output
-path is `dist\artex-windows-amd64\lnai.exe`.
+Run `./ln-arc` and open `http://127.0.0.1:8787`. On Windows, the equivalent output
+path is `dist\ln-arc-windows-amd64\lnai.exe`.
 
 `./build.sh` automates the frontend + Go build. `./build.sh --release` packages
 all supported targets (requires `zip`, `rsync` and Go).
@@ -145,21 +145,21 @@ all supported targets (requires `zip`, `rsync` and Go).
 
 | Variable | Purpose |
 |---|---|
-| `ARTEX_PG_DSN` | PostgreSQL DSN (highest precedence; overrides `config.json`) |
-| `ARTEX_ADMIN_PASSWORD` | Initialize the password on an empty installation (ignored after setup) |
-| `ARTEX_SETUP_TOKEN` | One-time setup token instead of the console-printed value |
-| `ARTEX_CORS_ORIGINS` | Exact browser origins for cross-origin UI access |
-| `ARTEX_SKILL_DIR` | Skill root (default: `skills/` beside the executable) |
-| `ARTEX_JWT_KEY_DIR` | Directory for `jwt.key` (default: beside the executable) |
-| `ARTEX_LLM_PROVIDER` | `openai`, `openai-responses` or `anthropic` |
-| `ARTEX_LLM_MODEL` | Model id |
-| `ARTEX_LLM_BASE_URL` | OpenAI/Anthropic-compatible endpoint |
-| `ARTEX_LLM_SESSION_HEADER` | Optional session header, e.g. `x-opencode-session` for OpenCode Go |
+| `LNARC_PG_DSN` | PostgreSQL DSN (highest precedence; overrides `config.json`) |
+| `LNARC_ADMIN_PASSWORD` | Initialize the password on an empty installation (ignored after setup) |
+| `LNARC_SETUP_TOKEN` | One-time setup token instead of the console-printed value |
+| `LNARC_CORS_ORIGINS` | Exact browser origins for cross-origin UI access |
+| `LNARC_SKILL_DIR` | Skill root (default: `skills/` beside the executable) |
+| `LNARC_JWT_KEY_DIR` | Directory for `jwt.key` (default: beside the executable) |
+| `LNARC_LLM_PROVIDER` | `openai`, `openai-responses` or `anthropic` |
+| `LNARC_LLM_MODEL` | Model id |
+| `LNARC_LLM_BASE_URL` | OpenAI/Anthropic-compatible endpoint |
+| `LNARC_LLM_SESSION_HEADER` | Optional session header, e.g. `x-opencode-session` for OpenCode Go |
 | `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` | Provider key (or configure a profile in the UI) |
-| `ARTEX_LLM_PROXY` | Optional outbound proxy (`http`/`https`/`socks5`) |
+| `LNARC_LLM_PROXY` | Optional outbound proxy (`http`/`https`/`socks5`) |
 
 Configuration precedence for the database:
-`ARTEX_PG_DSN` → `config.json` (`database.dsn` or individual fields) → defaults.
+`LNARC_PG_DSN` → `config.json` (`database.dsn` or individual fields) → defaults.
 `config.json` is optional; see `config.example.json`.
 
 ## LLM configuration
@@ -192,7 +192,7 @@ Skills live in `skills/<name>/SKILL.md` and are loaded per agent according to
 python skills/check_skills.py
 ```
 
-- Override the root with `ARTEX_SKILL_DIR`; restart the backend after changing
+- Override the root with `LNARC_SKILL_DIR`; restart the backend after changing
   skill files outside the running directory.
 
 ## Reports
@@ -221,7 +221,7 @@ Go backend inside the image.
 # 1. Build the binary and embedded UI
 cd web && npm run build:static && cd ..
 rm -rf server/webui/dist && cp -r web/out server/webui/dist
-CGO_ENABLED=0 GOARCH=amd64 go build -tags embedui -o dist/amd64/artex ./cmd/artex
+CGO_ENABLED=0 GOARCH=amd64 go build -tags embedui -o dist/amd64/ln-arc ./cmd/ln-arc
 
 # 2. Build and run
 cp .env.example .env      # set POSTGRES_PASSWORD and optional LLM keys
@@ -232,14 +232,14 @@ docker compose up -d --build
 mounts `./skills` and `./data`. The UI is served on `127.0.0.1:8787`; the
 recording proxy uses `127.0.0.1:8788`.
 
-> The compose service is still named `artex` for compatibility with existing
+> The compose service is still named `ln-arc` for compatibility with existing
 > environment files; it is the LN-ARC backend.
 
 ## Project layout
 
 ```
 agent/            planner / worker / chat agents and recon skills integration
-cmd/artex/        backend entry point
+cmd/ln-arc/        backend entry point
 db/               PostgreSQL schema, migrations, asset/exploration stores
 server/           HTTP API, auth, tools, reports, skills
 skills/           Markdown skill suite

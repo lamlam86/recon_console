@@ -8,7 +8,7 @@ Markdown recon reports and the publisher that exposes them in the web UI.
   report: `recon-task-1.vi.md` and `recon-task-1.en.md` (grouped into one entry).
   A file without a suffix is treated as English.
 - `sync_web.py` also picks up
-  `dist/artex-windows-amd64/data/tasks/<id>/recon-report.md` and
+  `dist/ln-arc-windows-amd64/data/tasks/<id>/recon-report.md` and
   `data/tasks/<id>/recon-report.md` when `reports/` has no entry for that task.
 - `sync_web.py` — regenerates `web/src/lib/reports-data.ts`.
 

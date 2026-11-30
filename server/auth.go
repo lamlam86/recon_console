@@ -31,8 +31,8 @@ const (
 	jwtKeyBytes         = 32
 	authPassKey         = "auth.password_hash"
 	jwtTTL              = 7 * 24 * time.Hour
-	setupTokenEnv       = "ARTEX_SETUP_TOKEN"
-	adminPasswordEnv    = "ARTEX_ADMIN_PASSWORD"
+	setupTokenEnv       = "LNARC_SETUP_TOKEN"
+	adminPasswordEnv    = "LNARC_ADMIN_PASSWORD"
 	setupTokenBytes     = 32
 	authFailureWindow   = 10 * time.Minute
 	authInitialCooldown = 30 * time.Second
@@ -679,12 +679,12 @@ func verifyJWT(tokenStr string, key []byte) bool {
 }
 
 // extractToken reads the JWT from Authorization: Bearer header,
-// artex_token cookie, or ?token= query param (for SSE connections).
+// lnarc_token cookie, or ?token= query param (for SSE connections).
 func extractToken(r *http.Request) string {
 	if h := r.Header.Get("Authorization"); strings.HasPrefix(h, "Bearer ") {
 		return strings.TrimPrefix(h, "Bearer ")
 	}
-	if c, err := r.Cookie("artex_token"); err == nil && c.Value != "" {
+	if c, err := r.Cookie("lnarc_token"); err == nil && c.Value != "" {
 		return c.Value
 	}
 	return r.URL.Query().Get("token")
@@ -695,8 +695,8 @@ func extractToken(r *http.Request) string {
 func (s *Server) requireAuth(h http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		p := r.URL.Path
-		// Local testing only: ARTEX_DEV_NO_AUTH=1 disables the API login check.
-		if strings.HasPrefix(p, "/api/auth/") || p == "/api/health" || os.Getenv("ARTEX_DEV_NO_AUTH") == "1" {
+		// Local testing only: LNARC_DEV_NO_AUTH=1 disables the API login check.
+		if strings.HasPrefix(p, "/api/auth/") || p == "/api/health" || os.Getenv("LNARC_DEV_NO_AUTH") == "1" {
 			h.ServeHTTP(w, r)
 			return
 		}

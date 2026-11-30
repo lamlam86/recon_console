@@ -18,9 +18,9 @@ import (
 	"testing/iotest"
 	"time"
 
-	"github.com/hypnguyen1209/V-ARTEX/db"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/stdlib"
+	"github.com/lamlam86/recon_console/db"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -87,7 +87,7 @@ func TestVerifyTokenUsesCurrentHashWithoutRawFallback(t *testing.T) {
 }
 
 func TestVerifyTokenDatabaseReadFailsClosed(t *testing.T) {
-	pool, err := sql.Open("pgx", "postgres://invalid.invalid/artex")
+	pool, err := sql.Open("pgx", "postgres://invalid.invalid/ln-arc")
 	if err != nil {
 		t.Fatal(err)
 	}

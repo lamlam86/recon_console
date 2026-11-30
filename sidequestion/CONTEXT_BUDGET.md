@@ -10,12 +10,12 @@ Fixed 2026-09-11. The original implementation treated request JSON character cou
 - [OpenCode compaction](https://github.com/anomalyco/opencode/blob/b3f1a96c6dd7adeb28b36dd11add1998fc84d67b/packages/core/src/session/compaction.ts) estimates complete requests, reserves output/buffer space, uses recent content plus a rolling summary, and summarizes without tools. Its default recent budget is 8000 and summary output cap is 4096 tokens.
 - [OpenCode overflow recovery](https://github.com/anomalyco/opencode/blob/b3f1a96c6dd7adeb28b36dd11add1998fc84d67b/packages/core/src/session/runner/llm.ts) retries only before assistant output begins, and excludes the recovered call from the same recovery path.
 
-ARTEX adopts a separate output budget, recent content with rolling summaries, and bounded recovery. It retains norma v0.3.6 structured messages/tool pairing instead of Grok's text excerpts, and does not write OpenCode-style main compaction events into the ARTEX main transcript.
+LN-ARC adopts a separate output budget, recent content with rolling summaries, and bounded recovery. It retains norma v0.3.6 structured messages/tool pairing instead of Grok's text excerpts, and does not write OpenCode-style main compaction events into the LN-ARC main transcript.
 
 ## Request budgets and execution
 
 - Estimate message content blocks by UTF-8 bytes using norma and a 4/3 safety factor. Also count system prompts, tool schemas, and framing. These are estimates, not exact model token counts.
-- Side output defaults to at most 8192 tokens, also bounded by the main configuration's output cap. `ARTEX_BTW_MAX_OUTPUT_TOKENS` accepts 256–32768 without changing the default model or main task parameters.
+- Side output defaults to at most 8192 tokens, also bounded by the main configuration's output cap. `LNARC_BTW_MAX_OUTPUT_TOKENS` accepts 256–32768 without changing the default model or main task parameters.
 - Input budget is the context window minus output cap and safety margin. Unknown windows use the platform default 200K. The margin is 5%, bounded to 128–8192 tokens.
 - Load successful exchanges by ascending ordinal in batches of at most 20. Retain at most 20 verbatim exchanges, using at most one quarter of the input budget and no more than 16K tokens.
 - Fold excess exchanges into a rolling summary with historical sources and context times. Historical assistant answers are not new tool evidence; resolve conflicts using the latest main snapshot.
@@ -48,9 +48,9 @@ Validation commands (isolated test database only):
 
 ```sh
 go test -race ./sidequestion ./db ./server -run 'TestSide|TestCheckpoint|TestSnapshot|TestBuildRequest|TestService|TestMainSide|TestTaskArchive' -count=1
-go build ./cmd/artex
+go build ./cmd/ln-arc
 npx tsc --noEmit
 npm run build -- --webpack
 ```
 
-The frontend production build used a separate copy to preserve the preview's `.next`. The candidate service at `/private/tmp/artex-btw-budget-candidate` was copied to `/private/tmp/artex-btw-preview/artex` and started. The original binary was retained there as `artex.before-context-budget`.
+The frontend production build used a separate copy to preserve the preview's `.next`. The candidate service at `/private/tmp/ln-arc-btw-budget-candidate` was copied to `/private/tmp/ln-arc-btw-preview/ln-arc` and started. The original binary was retained there as `ln-arc.before-context-budget`.

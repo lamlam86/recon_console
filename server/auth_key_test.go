@@ -14,7 +14,7 @@ import (
 	"testing"
 )
 
-// Matches b2903f0: old binaries ignore ARTEX_JWT_KEY_DIR and use the entire
+// Matches b2903f0: old binaries ignore LNARC_JWT_KEY_DIR and use the entire
 // trimmed BaseDir/jwt.key, creating it when no usable file exists.
 func oldBinaryJWTKey(t *testing.T, baseDir, dataDir string) []byte {
 	t.Helper()

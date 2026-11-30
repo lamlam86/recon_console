@@ -3,7 +3,7 @@ package server
 import (
 	"testing"
 
-	"github.com/hypnguyen1209/V-ARTEX/db"
+	"github.com/lamlam86/recon_console/db"
 )
 
 // A stored catalog entry that collides with a global runtime var (e.g. a legacy

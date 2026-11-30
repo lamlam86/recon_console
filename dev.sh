@@ -11,7 +11,7 @@ cleanup() { kill 0 2>/dev/null || true; }
 trap cleanup EXIT INT TERM
 
 # Backend (plain go run without the embedded frontend); configure concurrent work agents in System Settings.
-go run ./cmd/artex -addr 127.0.0.1:8787 -proxy 127.0.0.1:8788 &
+go run ./cmd/ln-arc -addr 127.0.0.1:8787 -proxy 127.0.0.1:8788 &
 
 # Frontend hot reload (Vite/Next dev server; /api proxies to :8787).
 ( cd web && npm run dev -- --port 5173 --hostname 127.0.0.1 ) &

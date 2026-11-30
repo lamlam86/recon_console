@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Backup ARTeX state before stopping/recreating containers.
+# Backup LN-ARC state before stopping/recreating containers.
 #
 # Includes:
 #   - Postgres dump: tasks, conversations + chat messages, explorations,
@@ -10,11 +10,11 @@
 #
 # Usage:
 #   ./backup.sh                 # writes to backups/
-#   ARTEX_BACKUP_DIR=/mnt/x ./backup.sh
+#   LNARC_BACKUP_DIR=/mnt/x ./backup.sh
 #
 # Restore (stop the app first):
-#   docker exec -i artex-postgres pg_restore -U artex -d artex --clean --if-exists --no-owner < dump
-#   tar xzf artex-data-*.tgz
+#   docker exec -i ln-arc-postgres pg_restore -U lnarc -d lnarc --clean --if-exists --no-owner < dump
+#   tar xzf ln-arc-data-*.tgz
 set -euo pipefail
 cd "$(dirname "$0")"
 umask 077
@@ -26,19 +26,19 @@ if [ -f .env ]; then
 	set +a
 fi
 
-CONTAINER=${ARTEX_PG_CONTAINER:-artex-postgres}
-PGUSER=${POSTGRES_USER:-artex}
-PGDB=${POSTGRES_DB:-artex}
-OUT=${ARTEX_BACKUP_DIR:-backups}
+CONTAINER=${LNARC_PG_CONTAINER:-ln-arc-postgres}
+PGUSER=${POSTGRES_USER:-lnarc}
+PGDB=${POSTGRES_DB:-lnarc}
+OUT=${LNARC_BACKUP_DIR:-backups}
 STAMP=$(date +%Y%m%d-%H%M%S)
 mkdir -p "$OUT"
 
 echo "[backup] pg_dump ${PGDB} from ${CONTAINER}..."
-docker exec "$CONTAINER" pg_dump -U "$PGUSER" -d "$PGDB" -Fc > "$OUT/artex-db-$STAMP.dump"
+docker exec "$CONTAINER" pg_dump -U "$PGUSER" -d "$PGDB" -Fc > "$OUT/ln-arc-db-$STAMP.dump"
 
 echo "[backup] archiving data/, jwt.key, .env, config.json..."
-tar czf "$OUT/artex-data-$STAMP.tgz" data jwt.key .env config.json 2>/dev/null || \
-	tar czf "$OUT/artex-data-$STAMP.tgz" data jwt.key
+tar czf "$OUT/ln-arc-data-$STAMP.tgz" data jwt.key .env config.json 2>/dev/null || \
+	tar czf "$OUT/ln-arc-data-$STAMP.tgz" data jwt.key
 
 echo "[backup] done:"
-ls -lh "$OUT/artex-db-$STAMP.dump" "$OUT/artex-data-$STAMP.tgz"
+ls -lh "$OUT/ln-arc-db-$STAMP.dump" "$OUT/ln-arc-data-$STAMP.tgz"

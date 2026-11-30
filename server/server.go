@@ -22,15 +22,15 @@ import (
 	"github.com/Autumn-27/norma/llm"
 	actool "github.com/Autumn-27/norma/tool"
 	"github.com/Autumn-27/norma/transcript"
-	"github.com/hypnguyen1209/V-ARTEX/agent"
-	"github.com/hypnguyen1209/V-ARTEX/db"
-	"github.com/hypnguyen1209/V-ARTEX/intercept"
-	"github.com/hypnguyen1209/V-ARTEX/llmrec/llmpool"
-	"github.com/hypnguyen1209/V-ARTEX/llmrec"
-	"github.com/hypnguyen1209/V-ARTEX/traffic"
+	"github.com/lamlam86/recon_console/agent"
+	"github.com/lamlam86/recon_console/db"
+	"github.com/lamlam86/recon_console/intercept"
+	"github.com/lamlam86/recon_console/llmrec"
+	"github.com/lamlam86/recon_console/llmrec/llmpool"
+	"github.com/lamlam86/recon_console/traffic"
 )
 
-// BuildVersion is the backend application version, injected from cmd/artex at
+// BuildVersion is the backend application version, injected from cmd/ln-arc at
 // startup (which in turn gets it from -ldflags "-X main.version=<tag>").
 // Defaults to "dev" for local builds. Exposed to the frontend via GET /api/health.
 var BuildVersion = "dev"
@@ -3418,7 +3418,7 @@ func (s *Server) gc(w http.ResponseWriter, r *http.Request) {
 
 // --- utils ---
 
-const corsOriginsEnv = "ARTEX_CORS_ORIGINS"
+const corsOriginsEnv = "LNARC_CORS_ORIGINS"
 
 var defaultCORSOrigins = []string{
 	"http://localhost:5173",

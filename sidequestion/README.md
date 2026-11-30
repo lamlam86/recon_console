@@ -1,4 +1,4 @@
-# ARTEX `/btw`
+# LN-ARC `/btw`
 
 Normal chat, task MainAgent, and a task's own current Worker support independent side questions. Enter `/btw question` in the main input to submit one; an empty `/btw` or the Side question button opens history. Desktop uses a resizable sidebar; mobile uses a Drawer.
 
@@ -63,4 +63,4 @@ Questions are limited to 4000 characters. Missing snapshots, changed model confi
 
 See [VALIDATION.md](VALIDATION.md) for automated checks, real model use, and limitations.
 
-Independent requests reference [Grok CLI side-question.ts (pinned commit)](https://github.com/superagent-ai/grok-cli/blob/fb97af83f06dca873281d60168430f06c8de6324/src/utils/side-question.ts); execution isolation references [OpenCode (pinned commit)](https://github.com/anomalyco/opencode/tree/b3f1a96c6dd7adeb28b36dd11add1998fc84d67b). ARTEX uses norma's structured messages rather than assembling text from frontend logs.
+Independent requests reference [Grok CLI side-question.ts (pinned commit)](https://github.com/superagent-ai/grok-cli/blob/fb97af83f06dca873281d60168430f06c8de6324/src/utils/side-question.ts); execution isolation references [OpenCode (pinned commit)](https://github.com/anomalyco/opencode/tree/b3f1a96c6dd7adeb28b36dd11add1998fc84d67b). LN-ARC uses norma's structured messages rather than assembling text from frontend logs.

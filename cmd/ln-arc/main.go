@@ -1,4 +1,4 @@
-// Command artex runs the ARTEX backend: the dual SQLite graph stores,
+// Command ln-arc runs the LN-ARC backend: the dual SQLite graph stores,
 // the event-driven exploration engine, and the JSON HTTP API consumed by the
 // shadcn/ui frontend.
 package main
@@ -19,10 +19,10 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/hypnguyen1209/V-ARTEX/agent"
-	"github.com/hypnguyen1209/V-ARTEX/config"
-	"github.com/hypnguyen1209/V-ARTEX/selfupdate"
-	"github.com/hypnguyen1209/V-ARTEX/server"
+	"github.com/lamlam86/recon_console/agent"
+	"github.com/lamlam86/recon_console/config"
+	"github.com/lamlam86/recon_console/selfupdate"
+	"github.com/lamlam86/recon_console/server"
 )
 
 // version is the build version, injected at release time via
@@ -69,7 +69,7 @@ func listenFailure(addr string, err error) int {
 		log.Printf("[startup] cannot listen on %s: address already in use", addr)
 		log.Printf("[startup] another LN-AI instance is probably running, or another process owns the port")
 		log.Printf("[startup] stop the other instance, or use a different address (for example -addr 127.0.0.1:9000)")
-		fmt.Fprintf(os.Stderr, "[artex] Port %s is already in use — not restarting.\n", addr)
+		fmt.Fprintf(os.Stderr, "[ln-arc] Port %s is already in use — not restarting.\n", addr)
 		return exitAddrInUse
 	}
 	log.Printf("[startup] cannot listen on %s: %v", addr, err)
@@ -90,7 +90,7 @@ func isAddrInUse(err error) bool {
 }
 
 func jwtKeyDir() string {
-	if dir := strings.TrimSpace(os.Getenv("ARTEX_JWT_KEY_DIR")); dir != "" {
+	if dir := strings.TrimSpace(os.Getenv("LNARC_JWT_KEY_DIR")); dir != "" {
 		return dir
 	}
 	return config.BaseDir()
@@ -150,7 +150,7 @@ func run() int {
 	if _, e := os.Stat(cfgPath); e == nil {
 		log.Printf("[config] Configuration file: %s", cfgPath)
 	} else {
-		log.Printf("[config] Configuration file: %s (not found — using only ARTEX_PG_DSN)", cfgPath)
+		log.Printf("[config] Configuration file: %s (not found — using only LNARC_PG_DSN)", cfgPath)
 	}
 
 	sigCtx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)

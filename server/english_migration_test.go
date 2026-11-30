@@ -4,8 +4,8 @@ import (
 	"testing"
 	"unicode"
 
-	"github.com/hypnguyen1209/V-ARTEX/agent"
-	"github.com/hypnguyen1209/V-ARTEX/intercept"
+	"github.com/lamlam86/recon_console/agent"
+	"github.com/lamlam86/recon_console/intercept"
 )
 
 func TestEnglishMigrationUsesCurrentEnglishDefaults(t *testing.T) {

@@ -1,4 +1,4 @@
-// Package selfupdate implements one-click ARTEX updates: download a GitHub Release
+// Package selfupdate implements one-click LN-ARC updates: download a GitHub Release
 // binary, verify it, stage it, and atomically install it on the next startup.
 //
 // The startup scripts (start.sh/start.bat) only restart according to exit status.
@@ -7,12 +7,12 @@
 // and prevents the supervisor from repeatedly starting an unusable binary.
 //
 // A full update uses three process starts:
-// 1. Old server handles /api/update/apply, downloads and verifies artex.new, exits 75.
+// 1. Old server handles /api/update/apply, downloads and verifies ln-arc.new, exits 75.
 // 2. Supervisor restarts old server; Bootstrap verifies, smoke-tests and installs it, exits 75.
 // 3. Supervisor starts new server; Bootstrap counts the attempt and clears the marker once stable.
 //
 // Verification failure discards the staged file and keeps the old version. After
-// three unsuccessful new-version starts, artex.old is restored automatically.
+// three unsuccessful new-version starts, ln-arc.old is restored automatically.
 package selfupdate
 
 import (
@@ -38,11 +38,11 @@ const maxAttempts = 3
 // directory may be / or another service directory, so it cannot locate staged files.
 type Paths struct {
 	Dir     string // Executable directory
-	Current string // Current executable        artex      / artex.exe
-	New     string // Staged new version            artex.new  / artex.new.exe
-	Sum     string // New version SHA256 (hex)  artex.new.sha256 / artex.new.exe.sha256
-	Old     string // Previous version backup      artex.old  / artex.old.exe
-	Marker  string // Update state marker            artex.upgrade.json
+	Current string // Current executable        ln-arc      / ln-arc.exe
+	New     string // Staged new version            ln-arc.new  / ln-arc.new.exe
+	Sum     string // New version SHA256 (hex)  ln-arc.new.sha256 / ln-arc.new.exe.sha256
+	Old     string // Previous version backup      ln-arc.old  / ln-arc.old.exe
+	Marker  string // Update state marker            ln-arc.upgrade.json
 }
 
 // ResolvePaths derives update paths from the current executable.
@@ -100,7 +100,7 @@ func writeMarker(path string, m marker) error {
 }
 
 // cleanStaged removes staged files after installation, verification failure, or
-// cancellation so a leftover artex.new is not retried on the next start.
+// cancellation so a leftover ln-arc.new is not retried on the next start.
 func cleanStaged(p Paths) {
 	_ = os.Remove(p.New)
 	_ = os.Remove(p.Sum)

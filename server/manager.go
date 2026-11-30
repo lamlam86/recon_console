@@ -16,12 +16,12 @@ import (
 	"time"
 
 	actool "github.com/Autumn-27/norma/tool"
-	"github.com/hypnguyen1209/V-ARTEX/agent"
-	pgdb "github.com/hypnguyen1209/V-ARTEX/db"
-	"github.com/hypnguyen1209/V-ARTEX/enrich"
-	"github.com/hypnguyen1209/V-ARTEX/guard"
-	"github.com/hypnguyen1209/V-ARTEX/intercept"
-	"github.com/hypnguyen1209/V-ARTEX/traffic"
+	"github.com/lamlam86/recon_console/agent"
+	pgdb "github.com/lamlam86/recon_console/db"
+	"github.com/lamlam86/recon_console/enrich"
+	"github.com/lamlam86/recon_console/guard"
+	"github.com/lamlam86/recon_console/intercept"
+	"github.com/lamlam86/recon_console/traffic"
 )
 
 // Task is one engagement: a description + goal + its own exploration store,
