@@ -32,7 +32,7 @@ var version = "dev"
 const defaultHTTPAddr = "127.0.0.1:8787"
 
 // exitAddrInUse is a permanent startup failure: the listen address is already
-// taken, usually by another LN-AI instance. The supervisor must not retry it —
+// taken, usually by another LN-ARC instance. The supervisor must not retry it —
 // restarting cannot free the port, and the endless 1→2→4…60s backoff loop only
 // buries the real error. start.sh/start.bat stop on this code.
 const exitAddrInUse = 2
@@ -67,7 +67,7 @@ func main() {
 func listenFailure(addr string, err error) int {
 	if isAddrInUse(err) {
 		log.Printf("[startup] cannot listen on %s: address already in use", addr)
-		log.Printf("[startup] another LN-AI instance is probably running, or another process owns the port")
+		log.Printf("[startup] another LN-ARC instance is probably running, or another process owns the port")
 		log.Printf("[startup] stop the other instance, or use a different address (for example -addr 127.0.0.1:9000)")
 		fmt.Fprintf(os.Stderr, "[ln-arc] Port %s is already in use — not restarting.\n", addr)
 		return exitAddrInUse
@@ -184,7 +184,7 @@ func run() int {
 	}
 
 	go func() {
-		log.Printf("LN-AI %s backend listening on %s (data=%s, workers=%d)", version, *addr, *dataDir, mgr.Workers())
+		log.Printf("LN-ARC %s backend listening on %s (data=%s, workers=%d)", version, *addr, *dataDir, mgr.Workers())
 		if err := httpSrv.Serve(ln); err != nil && err != http.ErrServerClosed {
 			log.Fatalf("serve: %v", err)
 		}

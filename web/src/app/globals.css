@@ -349,3 +349,29 @@ html {
   border-radius: 4px 16px 16px 16px;
   padding: 10px 14px;
 }
+
+/* Task detail tabs drawn as filter chips */
+.task-chips {
+  gap: 8px;
+  padding: 0;
+  background: transparent;
+}
+
+.task-chips [data-slot="tabs-trigger"] {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--muted);
+  padding-inline: 14px;
+}
+
+.task-chips [data-slot="tabs-trigger"][data-state="active"],
+.task-chips [data-slot="tabs-trigger"][data-active] {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  color: var(--primary);
+}
+
+.task-chips [data-slot="tabs-trigger"] {
+  flex: none;
+  height: 30px;
+}

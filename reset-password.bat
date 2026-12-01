@@ -7,13 +7,13 @@ echo This will reset the admin password to: admin123
 echo.
 
 echo [DB] Resetting password hash...
-docker exec lnai-postgres psql -U lnarc -d lnarc -c "DELETE FROM settings WHERE key = 'auth.password_hash';"
+docker exec ln-arc-postgres psql -U lnarc -d lnarc -c "DELETE FROM settings WHERE key = 'auth.password_hash';"
 if errorlevel 1 (
     echo.
     echo [ERROR] Could not reset password.
-    echo Make sure Docker Desktop is running and lnai-postgres container exists.
+    echo Make sure Docker Desktop is running and ln-arc-postgres container exists.
     echo.
-    echo Try manually: docker exec lnai-postgres psql -U lnarc -d lnarc -c "DELETE FROM settings WHERE key = 'auth.password_hash';"
+    echo Try manually: docker exec ln-arc-postgres psql -U lnarc -d lnarc -c "DELETE FROM settings WHERE key = 'auth.password_hash';"
 ) else (
     echo.
     echo [OK] Password reset successful!

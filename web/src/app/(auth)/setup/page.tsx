@@ -121,7 +121,7 @@ export default function SetupPage() {
                   spellCheck={false}
                 />
                 <p className="text-muted-foreground text-xs">
-                  Docker: run <code>docker compose logs lnai</code>. Managed deployments use the configured setup token.
+                  Docker: run <code>docker compose logs ln-arc</code>. Managed deployments use the configured setup token.
                 </p>
               </div>
               <div className="space-y-1.5">

@@ -185,11 +185,19 @@ const settingPythonInterp = "python_interpreter"
 // detectPython finds a python interpreter absolute path (python3 preferred).
 func detectPython() string {
 	for _, c := range []string{"python3", "python"} {
-		if p, err := exec.LookPath(c); err == nil {
+		if p, err := exec.LookPath(c); err == nil && pythonRuns(p) {
 			return p
 		}
 	}
 	return ""
+}
+
+// pythonRuns rejects look-alikes such as the Microsoft Store "python3" alias,
+// which is on PATH but only prints an install hint.
+func pythonRuns(path string) bool {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	return exec.CommandContext(ctx, path, "--version").Run() == nil
 }
 
 // pythonInterpreter resolves the interpreter: user-set > stored auto-detect > live

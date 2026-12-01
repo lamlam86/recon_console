@@ -1566,7 +1566,7 @@ export interface UpdateCheck {
   os: string;
   arch: string;
   repo: string;
-  /** Whether a previous version (lnai.old) is available for rollback. */
+  /** Whether a previous version (ln-arc.old) is available for rollback. */
   has_backup: boolean;
   /** Self-update bootstrap result from this startup (replacement failed, rolled back, etc.); empty when nothing happened. */
   boot_notice?: string;

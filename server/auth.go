@@ -199,7 +199,7 @@ func (s *Server) currentSetupToken() string {
 	}
 	s.setupToken = base64.RawURLEncoding.EncodeToString(b)
 	log.Printf("[auth] Setup token: %s", s.setupToken)
-	log.Printf("[auth] Enter this setup token on the setup page to initialize user LN-AI")
+	log.Printf("[auth] Enter this setup token on the setup page to initialize user LN-ARC")
 	return s.setupToken
 }
 
@@ -250,7 +250,7 @@ func (s *Server) bootstrapAuth() {
 				return
 			}
 			s.setPassHash(string(hash))
-			log.Printf("[auth] Initialized user LN-AI from %s", adminPasswordEnv)
+			log.Printf("[auth] Initialized user LN-ARC from %s", adminPasswordEnv)
 			return
 		}
 	}
@@ -387,7 +387,7 @@ func (s *Server) WarnIfExposed(addr string) {
 	if err != nil || hash != "" {
 		return
 	}
-	log.Printf("[auth] WARNING: the administrator password is unset while LN-AI listens on %q; finish setup before exposing this port", addr)
+	log.Printf("[auth] WARNING: the administrator password is unset while LN-ARC listens on %q; finish setup before exposing this port", addr)
 }
 
 // validatePassword returns an empty string on success, otherwise a displayable reason.
@@ -658,10 +658,10 @@ func writeVersionedJWTKey(path string, rotate bool, ops jwtKeyFileOps) ([]byte, 
 	return key, nil
 }
 
-// signJWT issues a 7-day HS256 token for user LN-AI.
+// signJWT issues a 7-day HS256 token for user LN-ARC.
 func signJWT(key []byte) (string, error) {
 	return jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.RegisteredClaims{
-		Subject:   "LN-AI",
+		Subject:   "LN-ARC",
 		ExpiresAt: jwt.NewNumericDate(time.Now().Add(jwtTTL)),
 		IssuedAt:  jwt.NewNumericDate(time.Now()),
 	}).SignedString(key)
@@ -936,7 +936,7 @@ func (s *Server) authLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	passwordOK := bcrypt.CompareHashAndPassword([]byte(hash), []byte(req.Password)) == nil
-	if req.Username != "LN-AI" || !passwordOK {
+	if req.Username != "LN-ARC" || !passwordOK {
 		s.recordAuthFailure(r, "login")
 		writeErr(w, http.StatusUnauthorized, authErrBadCredential)
 		return

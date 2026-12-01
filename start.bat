@@ -27,10 +27,10 @@ if errorlevel 1 (
 )
 
 :: Check Docker PostgreSQL
-docker ps --filter "name=lnai-postgres" --format "{{.Status}}" 2>nul | findstr /i "Up" >nul
+docker ps --filter "name=ln-arc-postgres" --format "{{.Status}}" 2>nul | findstr /i "Up" >nul
 if errorlevel 1 (
     echo [DB] Starting PostgreSQL...
-    docker start lnai-postgres 2>nul || docker run -d --name lnai-postgres -e POSTGRES_USER=lnarc -e POSTGRES_PASSWORD=change-me-please -e POSTGRES_DB=lnarc -p 5432:5432 postgres:16-alpine
+    docker start ln-arc-postgres 2>nul || docker run -d --name ln-arc-postgres -e POSTGRES_USER=lnarc -e POSTGRES_PASSWORD=change-me-please -e POSTGRES_DB=lnarc -p 5432:5432 postgres:16-alpine
     if errorlevel 1 (
         echo [ERROR] Failed to start PostgreSQL container!
         echo Press any key to exit...
@@ -44,8 +44,8 @@ if errorlevel 1 (
 )
 
 :: Check if backend binary exists
-if not exist "%~dp0dist\ln-arc-windows-amd64\lnai.exe" (
-    echo [ERROR] Backend binary not found at dist\ln-arc-windows-amd64\lnai.exe
+if not exist "%~dp0dist\ln-arc-windows-amd64\ln-arc.exe" (
+    echo [ERROR] Backend binary not found at dist\ln-arc-windows-amd64\ln-arc.exe
     echo Press any key to exit...
     pause >nul
     exit /b 1
@@ -53,7 +53,7 @@ if not exist "%~dp0dist\ln-arc-windows-amd64\lnai.exe" (
 
 :: Start backend - NOW WITH VISIBLE OUTPUT
 echo [BACKEND] Starting LN-ARC backend on :8787...
-start "" cmd /c "title LN-ARC Backend && "%~dp0dist\ln-arc-windows-amd64\lnai.exe" 2>&1 || (echo. && echo [BACKEND CRASHED] Press any key to close... && pause >nul)"
+start "" cmd /c "title LN-ARC Backend && "%~dp0dist\ln-arc-windows-amd64\ln-arc.exe" 2>&1 || (echo. && echo [BACKEND CRASHED] Press any key to close... && pause >nul)"
 
 timeout /t 3 /noq >nul
 

@@ -4,11 +4,6 @@
 an authorized target's external surface — subdomains, DNS, TLS, services, URLs,
 APIs, parameters and public exposures — and produces evidence-backed reports.
 
-> LN-ARC is a recon-only derivative of an upstream open-source project, licensed
-> under **AGPL-3.0**. Original copyright notices remain in `LICENSE` and the
-> upstream project history. LN-ARC does not include exploitation or vulnerability
-> weaponization workflows.
-
 ## Features
 
 - **Multi-agent exploration** — planner, workers and a main agent share an asset
@@ -49,19 +44,19 @@ APIs, parameters and public exposures — and produces evidence-backed reports.
 ### 1. Database
 
 ```bat
-docker run -d --name lnai-postgres ^
+docker run -d --name ln-arc-postgres ^
   -e POSTGRES_USER=lnarc ^
   -e POSTGRES_PASSWORD=change-me-please ^
   -e POSTGRES_DB=lnarc ^
   -p 5432:5432 postgres:16-alpine
 ```
 
-If the container already exists: `docker start lnai-postgres`.
+If the container already exists: `docker start ln-arc-postgres`.
 
 ### 2. Backend
 
 ```bat
-go build -o dist\ln-arc-windows-amd64\lnai.exe ./cmd/ln-arc
+go build -o dist\ln-arc-windows-amd64\ln-arc.exe ./cmd/ln-arc
 ```
 
 `start.bat` runs this binary and the Next.js dev server. It also exports:
@@ -102,7 +97,7 @@ If you forget it, run `reset-password.bat` (Windows) or `reset-password.sh`
 
 ```bash
 # 1. PostgreSQL
-docker run -d --name lnai-postgres \
+docker run -d --name ln-arc-postgres \
   -e POSTGRES_USER=lnarc -e POSTGRES_PASSWORD=change-me-please \
   -e POSTGRES_DB=lnarc -p 5432:5432 postgres:16-alpine
 
@@ -136,7 +131,7 @@ CGO_ENABLED=0 go build -tags embedui -ldflags="-s -w" -o ln-arc ./cmd/ln-arc
 ```
 
 Run `./ln-arc` and open `http://127.0.0.1:8787`. On Windows, the equivalent output
-path is `dist\ln-arc-windows-amd64\lnai.exe`.
+path is `dist\ln-arc-windows-amd64\ln-arc.exe`.
 
 `./build.sh` automates the frontend + Go build. `./build.sh --release` packages
 all supported targets (requires `zip`, `rsync` and Go).

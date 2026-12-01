@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate LN-AI brand PNG/ICO assets from the same geometry as logo.svg.
+"""Generate LN-ARC brand PNG/ICO assets from the same geometry as logo.svg.
 
 No third-party dependencies: draws into an RGBA buffer with 4x supersampling,
 downsamples, and writes PNG (zlib) plus a PNG-backed ICO.

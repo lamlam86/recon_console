@@ -136,6 +136,8 @@ import type {
 } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
+import { TaskBoard } from "./_components/task-board";
+
 // fmtBytes renders a human file size for the upload manifest.
 function fmtBytes(n: number): string {
   if (n >= 1 << 20) return `${(n / (1 << 20)).toFixed(1)} MB`;
@@ -308,6 +310,7 @@ function compareTasks(left: Task, right: Task, field: TaskSortField, direction: 
 }
 
 export default function TasksPage() {
+  const [manage, setManage] = React.useState(false);
   const [activeTab, setActiveTab] = React.useState("current");
   const [tasks, setTasks] = React.useState<Task[]>([]);
   const [categories, setCategories] = React.useState<TaskCategory[]>([]);
@@ -782,12 +785,35 @@ export default function TasksPage() {
     [movingCategory, refreshCategoriesAndTasks, selectedIds],
   );
 
+  // Card overview by default; the table with bulk actions is behind "Manage".
+  if (!manage) {
+    return (
+      <TaskBoard
+        tasks={tasks}
+        onManage={() => setManage(true)}
+        createButton={
+          <CreateTaskSheet
+            tasks={tasks}
+            categories={categories}
+            onCreated={refreshCategoriesAndTasks}
+            onCategoriesChanged={refreshCategoriesAndTasks}
+          />
+        }
+      />
+    );
+  }
+
   return (
     <Tabs value={activeTab} onValueChange={setActiveTab} className="gap-4">
-      <TabsList className="mx-4 lg:mx-6">
-        <TabsTrigger value="current">Current Tasks</TabsTrigger>
-        <TabsTrigger value="archived">Archived</TabsTrigger>
-      </TabsList>
+      <div className="mx-4 flex items-center gap-2 lg:mx-6">
+        <Button variant="outline" size="sm" onClick={() => setManage(false)}>
+          Back
+        </Button>
+        <TabsList>
+          <TabsTrigger value="current">Current Tasks</TabsTrigger>
+          <TabsTrigger value="archived">Archived</TabsTrigger>
+        </TabsList>
+      </div>
       <TabsContent value="current">
         <Card>
           <CardContent className="flex flex-col gap-4 px-0 pt-6">

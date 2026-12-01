@@ -16,12 +16,12 @@ echo [OK] Docker is running
 echo.
 
 echo Step 2: Ensuring PostgreSQL container is up...
-docker ps --filter "name=lnai-postgres" --format "{{.Status}}" 2>nul | findstr /i "Up" >nul
+docker ps --filter "name=ln-arc-postgres" --format "{{.Status}}" 2>nul | findstr /i "Up" >nul
 if errorlevel 1 (
-    echo [DB] Starting lnai-postgres...
-    docker start lnai-postgres 2>nul
+    echo [DB] Starting ln-arc-postgres...
+    docker start ln-arc-postgres 2>nul
     if errorlevel 1 (
-        echo [ERROR] Container lnai-postgres not found. Run start.bat first to create it.
+        echo [ERROR] Container ln-arc-postgres not found. Run start.bat first to create it.
         pause
         exit /b 1
     )
@@ -31,7 +31,7 @@ echo [OK] PostgreSQL is running
 echo.
 
 echo Step 3: Resetting password hash in database...
-docker exec lnai-postgres psql -U lnarc -d lnarc -c "DELETE FROM settings WHERE key = 'auth.password_hash';"
+docker exec ln-arc-postgres psql -U lnarc -d lnarc -c "DELETE FROM settings WHERE key = 'auth.password_hash';"
 if errorlevel 1 (
     echo [ERROR] Failed to reset password hash!
     pause
@@ -41,7 +41,7 @@ echo [OK] Password hash cleared
 echo.
 
 echo Step 4: Killing old backend process...
-taskkill /f /im lnai.exe >nul 2>&1
+taskkill /f /im ln-arc.exe >nul 2>&1
 timeout /t 2 /noq >nul
 echo [OK] Old backend stopped
 echo.
@@ -50,7 +50,7 @@ echo Step 5: Starting fresh backend...
 set LNARC_PG_DSN=postgres://lnarc:change-me-please@localhost:5432/lnarc?sslmode=disable
 set LNARC_ADMIN_PASSWORD=admin123
 set LNARC_CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000,http://192.168.100.1:3000
-start "" cmd /c "title LN-ARC Backend && set LNARC_PG_DSN=postgres://lnarc:change-me-please@localhost:5432/lnarc?sslmode=disable && set LNARC_ADMIN_PASSWORD=admin123 && set LNARC_CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000,http://192.168.100.1:3000 && "%~dp0dist\ln-arc-windows-amd64\lnai.exe" 2>&1 || (echo BACKEND CRASHED && pause)"
+start "" cmd /c "title LN-ARC Backend && set LNARC_PG_DSN=postgres://lnarc:change-me-please@localhost:5432/lnarc?sslmode=disable && set LNARC_ADMIN_PASSWORD=admin123 && set LNARC_CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000,http://192.168.100.1:3000 && "%~dp0dist\ln-arc-windows-amd64\ln-arc.exe" 2>&1 || (echo BACKEND CRASHED && pause)"
 timeout /t 3 /noq >nul
 echo [OK] Backend starting on port 8787
 echo.

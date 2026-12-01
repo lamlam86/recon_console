@@ -342,7 +342,7 @@ var builtinSkillVisibility = map[string][]string{
 	"scope-coverage":      {"auto", "pentest", "worker", "planner"},
 	"exposure-recon":      {"auto", "pentest", "worker"},
 	"exposure-assessment": {"auto", "pentest", "worker"},
-	"recon-report":        {"auto", "pentest", "worker"},
+	"recon-report":        {"auto", "pentest", "worker", "planner"},
 	"self-exposure-audit": {"auto", "pentest", "worker"},
 }
 

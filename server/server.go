@@ -35,7 +35,7 @@ import (
 // Defaults to "dev" for local builds. Exposed to the frontend via GET /api/health.
 var BuildVersion = "dev"
 
-// Server exposes the LN-AI backend over a JSON HTTP API for the shadcn/ui
+// Server exposes the LN-ARC backend over a JSON HTTP API for the shadcn/ui
 // frontend.
 type Server struct {
 	m         *Manager
