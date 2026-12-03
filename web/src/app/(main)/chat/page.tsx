@@ -14,8 +14,8 @@ import {
   PinOffIcon,
   SearchIcon,
   SendHorizontalIcon,
-  SquarePenIcon,
   Square,
+  SquarePenIcon,
   Trash2Icon,
   XIcon,
   ZapIcon,
@@ -74,16 +74,6 @@ function fmtTokens(n: number): string {
   return String(n);
 }
 
-// fmtDuration renders an elapsed milliseconds span compactly (90s → 1m30s).
-function fmtDuration(ms: number): string {
-  const s = Math.floor(ms / 1000);
-  if (s < 60) return `${s}s`;
-  const m = Math.floor(s / 60);
-  if (m < 60) return `${m}m${String(s % 60).padStart(2, "0")}s`;
-  const h = Math.floor(m / 60);
-  return `${h}h${String(m % 60).padStart(2, "0")}m`;
-}
-
 // HISTORY_PAGE is how many steps one history page loads: the latest page on open,
 // then one more page each time the user scrolls to the top. Kept modest so a long
 // thread stays snappy (only ~a page of rows is in the DOM until you scroll up).
@@ -101,7 +91,10 @@ function Avatar({ name, className }: { name: string; className?: string }) {
   return (
     <span
       aria-hidden="true"
-      className={cn("flex size-11 shrink-0 items-center justify-center rounded-full font-semibold text-white", className)}
+      className={cn(
+        "flex size-11 shrink-0 items-center justify-center rounded-full font-semibold text-white",
+        className,
+      )}
       style={{ background: AVATAR_COLORS[hash % AVATAR_COLORS.length] }}
     >
       {name.trim().charAt(0).toUpperCase() || "?"}
@@ -777,7 +770,10 @@ function ChatView({
       <ApprovalExecutionFocus focus={approvalFocus} history={focusHistory} />
 
       {/* messages */}
-      <ScrollArea type="auto" className="chat-wall min-h-0 min-w-0 flex-1 [&_[data-slot=scroll-area-viewport]>div]:block!">
+      <ScrollArea
+        type="auto"
+        className="chat-wall min-h-0 min-w-0 flex-1 [&_[data-slot=scroll-area-viewport]>div]:block!"
+      >
         <div className="min-w-0 max-w-full px-4 py-3" ref={contentRef}>
           {messages.length === 0 && !running ? (
             <div className="text-muted-foreground py-10 text-center text-sm">
@@ -1416,7 +1412,7 @@ export default function ChatPage() {
                   onSelectedForDeleteChange={toggleConversationSelected}
                 />
               ))}
-                 {visibleConversationCount < filteredConversations.length && (
+              {visibleConversationCount < filteredConversations.length && (
                 <Button
                   type="button"
                   variant="ghost"

@@ -436,11 +436,15 @@ export function OverviewTab({ taskId }: { taskId: string }) {
         <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <div className="font-medium text-muted-foreground text-xs">Description</div>
-            <p className="max-h-48 overflow-y-auto whitespace-pre-wrap break-words pr-2 text-sm leading-relaxed">{task?.description?.trim() || "—"}</p>
+            <p className="max-h-48 overflow-y-auto whitespace-pre-wrap break-words pr-2 text-sm leading-relaxed">
+              {task?.description?.trim() || "—"}
+            </p>
           </div>
           <div className="flex flex-col gap-1.5">
             <div className="font-medium text-muted-foreground text-xs">Goal</div>
-            <p className="max-h-48 overflow-y-auto whitespace-pre-wrap break-words pr-2 text-sm leading-relaxed">{task?.goal?.trim() || "—"}</p>
+            <p className="max-h-48 overflow-y-auto whitespace-pre-wrap break-words pr-2 text-sm leading-relaxed">
+              {task?.goal?.trim() || "—"}
+            </p>
           </div>
         </CardContent>
       </Card>

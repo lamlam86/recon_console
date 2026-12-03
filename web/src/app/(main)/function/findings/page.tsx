@@ -17,7 +17,6 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import { FindingRetestDialog } from "@/components/finding-retest-dialog";
 import { StatusBadge } from "@/components/status-badge";
 import { TablePagination } from "@/components/table-pagination";
 import { Button } from "@/components/ui/button";
@@ -30,26 +29,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { api } from "@/lib/api";
 import { getLocalStorageValue, setLocalStorageValue } from "@/lib/local-storage.client";
 import { statusMeta } from "@/lib/status";
-import type {
-  ActiveFindingRetest,
-  Finding,
-  FindingAssetNode,
-  FindingGroup,
-  FindingStats,
-  FindingStatus,
-  Severity,
-} from "@/lib/types";
+import type { Finding, FindingAssetNode, FindingGroup, FindingStats, FindingStatus, Severity } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 import { AssetTree, assetPathOf } from "./_components/asset-tree";
@@ -153,20 +142,9 @@ export default function FindingsPage() {
   const [preferencesHydrated, setPreferencesHydrated] = React.useState(false);
   const [page, setPage] = React.useState(1);
   const [pageSize, setPageSize] = React.useState(10);
-  const [deepenFinding, setDeepenFinding] = React.useState<Finding | null>(null);
-  const [retestFinding, setRetestFinding] = React.useState<Finding | null>(null);
-  const [activeRetests, setActiveRetests] = React.useState<Record<string, ActiveFindingRetest>>({});
-  const activeRetestFingerprint = Object.values(activeRetests)
-    .map((item) => item.id)
-    .join(",");
-  const retestRefreshVersion = React.useRef(0);
-  const [deepenDescription, setDeepenDescription] = React.useState("");
-  const [deepening, setDeepening] = React.useState(false);
   const filterFingerprint = JSON.stringify([severity, status, vulnclass, task, sort, query]);
   const activeFilterFingerprint = React.useRef(filterFingerprint);
   activeFilterFingerprint.current = filterFingerprint;
-
-  // Use one lightweight request for all rows and views instead of fetching full retest histories per row; wait for completion before polling again.
 
   React.useEffect(() => {
     const raw = getLocalStorageValue(FINDING_LIST_PREFERENCE_KEY);
@@ -499,16 +477,14 @@ export default function FindingsPage() {
   // refreshAfterMutation explicitly reloads it; do not poll.
   React.useEffect(() => {
     if (!preferencesHydrated || view !== "asset") return;
-    void activeRetestFingerprint; // Retest completion can change asset counts under the current status filter.
     void loadAssetTree();
-  }, [activeRetestFingerprint, loadAssetTree, preferencesHydrated, view]);
+  }, [loadAssetTree, preferencesHydrated, view]);
 
   // Poll only the current view: the flat page, or grouped headers and each expanded group with its independent pagination.
   // The asset view loads once (see return below); its navigation tree need not be recomputed every five seconds.
   // Wait for preferences to hydrate before the first request to avoid an extra fetch with default settings.
   React.useEffect(() => {
     if (!preferencesHydrated) return;
-    void activeRetestFingerprint; // Refresh handling status after retest completion, including in the asset view that does not poll periodically.
     const refresh = () => {
       if (view === "flat" || view === "asset") {
         if (!flatStateRef.current.loading) void loadFlat();
@@ -525,7 +501,7 @@ export default function FindingsPage() {
     if (view === "asset") return;
     const timer = setInterval(refresh, 5000);
     return () => clearInterval(timer);
-  }, [activeRetestFingerprint, loadFlat, loadGroup, preferencesHydrated, refreshGroups, view]);
+  }, [loadFlat, loadGroup, preferencesHydrated, refreshGroups, view]);
 
   React.useEffect(() => {
     const lastPage = Math.max(1, Math.ceil(groupTotal / pageSize));
@@ -702,31 +678,6 @@ export default function FindingsPage() {
     [refreshAfterMutation, setFindings],
   );
 
-  const openDeepen = React.useCallback((f: Finding) => {
-    setDeepenFinding(f);
-    setDeepenDescription("");
-  }, []);
-
-  async function submitDeepen() {
-    if (!deepenFinding?.finding_id || !deepenDescription.trim() || deepening) return;
-    setDeepening(true);
-    try {
-      const result = await api.deepenFinding(deepenFinding.finding_id, deepenDescription.trim());
-      toast.success(
-        result.queued
-          ? `Investigation intent #${result.intent_id} queued for the task`
-          : `Created high-priority Worker intent #${result.intent_id}`,
-      );
-      refreshAfterMutation(deepenFinding);
-      setDeepenFinding(null);
-      setDeepenDescription("");
-    } catch (error) {
-      toast.error(`Submission failed: ${(error as Error).message}`);
-    } finally {
-      setDeepening(false);
-    }
-  }
-
   const statCards = [
     { label: "Total Bugs", value: stats.total, icon: BugIcon },
     { label: "Pending", value: stats.pending, tone: "text-amber-500", icon: ClockIcon },
@@ -756,9 +707,6 @@ export default function FindingsPage() {
     saving,
     onSave: saveEdit,
     onStatusChange: updateStatus,
-    onRetest: setRetestFinding,
-    activeRetests,
-    onDeepen: openDeepen,
     onDelete: deleteFinding,
   };
 
@@ -1090,9 +1038,7 @@ export default function FindingsPage() {
             })}
             {groups.length === 0 && (
               <Card>
-                <CardContent className="py-12 text-center text-muted-foreground text-sm">
-                  No matching bugs.
-                </CardContent>
+                <CardContent className="py-12 text-center text-muted-foreground text-sm">No matching bugs.</CardContent>
               </Card>
             )}
             <TablePagination
@@ -1109,80 +1055,6 @@ export default function FindingsPage() {
           </div>
         )}
       </div>
-
-      {retestFinding?.finding_id ? (
-        <FindingRetestDialog
-          key={retestFinding.finding_id}
-          findingId={retestFinding.finding_id}
-          findingName={retestFinding.name || retestFinding.vulnclass || retestFinding.summary}
-          onStarted={(retest) => {
-            const findingId = retestFinding.finding_id;
-            if (!findingId || retest.conversation_id == null || !["pending", "running"].includes(retest.status)) return;
-            retestRefreshVersion.current++;
-            const active: ActiveFindingRetest = {
-              id: retest.id,
-              finding_id: findingId,
-              conversation_id: retest.conversation_id,
-              status: retest.status === "pending" ? "pending" : "running",
-            };
-            setActiveRetests((current) => ({ ...current, [findingId]: active }));
-          }}
-          onClose={() => setRetestFinding(null)}
-        />
-      ) : null}
-
-      <Dialog
-        open={deepenFinding !== null}
-        onOpenChange={(open) => {
-          if (open || deepening) return;
-          setDeepenFinding(null);
-          setDeepenDescription("");
-        }}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Investigate Vulnerability Further</DialogTitle>
-            <DialogDescription className="break-words">
-              Create a priority-10 Worker intent in the original task #{deepenFinding?.task_id} to further validate this
-              vulnerability:
-              {deepenFinding?.name || deepenFinding?.vulnclass || deepenFinding?.summary}
-            </DialogDescription>
-          </DialogHeader>
-          <FieldGroup>
-            <Field>
-              <FieldLabel htmlFor="finding-deepen-description">Exploitation Description</FieldLabel>
-              <Textarea
-                id="finding-deepen-description"
-                value={deepenDescription}
-                onChange={(event) => setDeepenDescription(event.target.value)}
-                maxLength={4000}
-                placeholder="Describe the exploitation path, edge cases, targets, or expected evidence to validate"
-                disabled={deepening}
-              />
-              <FieldDescription className="flex justify-between gap-3">
-                <span>The new intent inherits this vulnerability's asset anchor.</span>
-                <span className="shrink-0 tabular-nums">{deepenDescription.length} / 4000</span>
-              </FieldDescription>
-            </Field>
-          </FieldGroup>
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => {
-                setDeepenFinding(null);
-                setDeepenDescription("");
-              }}
-              disabled={deepening}
-            >
-              Cancel
-            </Button>
-            <Button onClick={submitDeepen} disabled={deepening || !deepenDescription.trim()}>
-              {deepening && <Spinner data-icon="inline-start" />}
-              Create Investigation Intent
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
 
       <Dialog open={exportOpen} onOpenChange={setExportOpen}>
         <DialogContent>

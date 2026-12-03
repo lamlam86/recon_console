@@ -2,16 +2,7 @@
 
 import * as React from "react";
 
-import {
-  EyeIcon,
-  GitCompareIcon,
-  InfoIcon,
-  PencilIcon,
-  RotateCcwIcon,
-  SaveIcon,
-  Trash2Icon,
-  XIcon,
-} from "lucide-react";
+import { EyeIcon, GitCompareIcon, PencilIcon, RotateCcwIcon, SaveIcon, Trash2Icon, XIcon } from "lucide-react";
 import { toast } from "sonner";
 
 import { Markdown } from "@/components/markdown";
@@ -1200,8 +1191,7 @@ function AgentTriggersTab({ agentKey, agent }: { agentKey: string; agent?: Agent
         {/* finding */}
         <div className="grid gap-1.5">
           <label className="flex items-center gap-2 text-sm">
-            <Checkbox checked={onFinding} onCheckedChange={(v) => setOnFinding(!!v)} /> Trigger when a bug is
-            discovered
+            <Checkbox checked={onFinding} onCheckedChange={(v) => setOnFinding(!!v)} /> Trigger when a bug is discovered
           </label>
           {onFinding && (
             <Textarea

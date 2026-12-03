@@ -207,12 +207,6 @@ export interface TaskAssetItem extends AssetNode {
   params?: TaskAssetRef[];
 }
 
-export interface TaskAssetView {
-  counts: Record<string, number>;
-  total: number;
-  items: TaskAssetItem[];
-}
-
 // ---- New unified asset model (new backend) ----
 export type NewAssetType = "root_domain" | "ip" | "subdomain" | "app" | "service" | "endpoint";
 
@@ -485,7 +479,6 @@ export interface FindingAsset {
 }
 
 export interface Finding {
-  traffic_count?: number;
   evidence_version?: number;
   report_evidence_version?: number;
   report_stale?: boolean;
@@ -535,13 +528,6 @@ export interface FindingGroupsPage {
   finding_total: number;
   page: number;
   page_size: number;
-}
-
-export interface FindingDeepenResponse {
-  task_id: string;
-  intent_id: string;
-  state: IntentState;
-  queued: boolean;
 }
 
 // FindingStats aggregates all findings for stats cards and the vulnerability-type dropdown, independent of pagination.
@@ -706,29 +692,6 @@ export interface AgentTrigger {
   task_create_message: string;
   tool_names: string[]; // Tool keys selected for on_tool_call (at least one).
   last_fire?: string;
-}
-
-// ---- Conversations (chat page) ----
-export interface ActiveFindingRetest {
-  id: number;
-  finding_id: string;
-  conversation_id: number;
-  status: "pending" | "running";
-}
-
-export interface FindingRetest {
-  id: number;
-  finding_id: number;
-  conversation_id: number | null;
-  status: "pending" | "running" | "completed" | "failed" | "stopped";
-  verdict: "" | "reproduced" | "fixed" | "inconclusive";
-  notes: string;
-  summary: string;
-  evidence: string;
-  error: string;
-  created_at: string;
-  started_at: string | null;
-  finished_at: string | null;
 }
 
 export interface Conversation {
@@ -1504,57 +1467,6 @@ export interface InterceptAudit {
 }
 export interface InterceptDetail extends InterceptApprovalRow {
   audit: InterceptAudit | null;
-}
-
-export type TrafficEvidenceRole = "baseline" | "proof" | "verification" | "supporting";
-export interface TrafficEvidenceRef {
-  traffic_id: string;
-  role?: TrafficEvidenceRole;
-  note?: string;
-}
-export interface TrafficEvidenceSnapshot {
-  id: string;
-  source_traffic_id: string;
-  captured_at: number;
-  url: string;
-  method: string;
-  status: number;
-  content_type: string;
-  req_head?: string;
-  resp_head?: string;
-  req_hash: string;
-  resp_hash: string;
-  req_len: number;
-  resp_len: number;
-}
-export interface FindingTrafficBinding {
-  id: string;
-  finding_id: string;
-  snapshot_id: string;
-  role: TrafficEvidenceRole;
-  note: string;
-  position: number;
-  created_at: string;
-  snapshot: TrafficEvidenceSnapshot;
-}
-export interface FindingTraffic {
-  finding_id: string;
-  version: number;
-  report_version: number;
-  bindings: FindingTrafficBinding[];
-}
-export interface EvidenceBodyPreview {
-  content: string;
-  offset: number;
-  total: number;
-  next_offset: number;
-  truncated: boolean;
-  binary: boolean;
-}
-export interface FindingTrafficDetail {
-  binding: FindingTrafficBinding;
-  request: EvidenceBodyPreview;
-  response: EvidenceBodyPreview;
 }
 
 /** GET /api/update/check compares the current version with GitHub's latest stable release. */

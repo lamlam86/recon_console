@@ -192,8 +192,6 @@ export const taskTemplates: TaskTemplate[] = [
   },
 ];
 
-export const getTask = (id: string) => tasks.find((t) => t.id === id);
-
 const grandTotal: TokenTotal = tasks.reduce(
   (a, t) => ({
     input_tokens: a.input_tokens + (t.tokens?.input_tokens ?? 0),
@@ -2822,10 +2820,6 @@ export const activity: Activity[] = [
       "Confirmed. Attack path: shop Fastjson RCE → DMZ privilege escalation → domain credentials from internal Jenkins → svc_deploy in Domain Admins → psexec DC01 SYSTEM → secretsdump domain-wide hashes. All four goals are achieved or in progress.",
   },
 ];
-
-export function activityForTask(): Activity[] {
-  return activity;
-}
 
 // ── Token stats ──────────────────────────────────────────────────────────────
 export const tokenWorkers: TokenUsage[] = [

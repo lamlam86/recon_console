@@ -188,7 +188,9 @@ export default function DashboardPage() {
       add(t.created_at, t.tokens?.input_tokens ?? 0, t.tokens?.output_tokens ?? 0, t.tokens?.cache_read_tokens ?? 0);
     }
     for (const c of convTokens) add(c.created_at, c.input_tokens, c.output_tokens, c.cache_read_tokens);
-    return [...days.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([date, v]) => ({ date: date.slice(5), ...v }));
+    return [...days.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([date, v]) => ({ date: date.slice(5), ...v }));
   }, [tasks, convTokens]);
 
   const totals = daily.reduce(
@@ -344,7 +346,14 @@ export default function DashboardPage() {
             <ChartContainer config={{}} className="h-[220px] w-full">
               <PieChart>
                 <ChartTooltip content={<ChartTooltipContent nameKey="name" hideLabel />} />
-                <Pie data={composition} dataKey="value" nameKey="name" innerRadius={55} outerRadius={85} stroke="none" />
+                <Pie
+                  data={composition}
+                  dataKey="value"
+                  nameKey="name"
+                  innerRadius={55}
+                  outerRadius={85}
+                  stroke="none"
+                />
               </PieChart>
             </ChartContainer>
             <Legend items={composition.map((c) => ({ name: c.name, color: c.fill, value: fmtTokens(c.value) }))} />

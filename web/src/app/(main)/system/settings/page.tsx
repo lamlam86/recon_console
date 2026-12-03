@@ -311,8 +311,8 @@ export default function SystemSettingsPage() {
               requests/responses, links relevant traffic, then writes the report.{" "}
               <b>Reviewing packets and making extra tool calls increases token usage.</b>
               <br />
-              TCP bugs, uncaptured traffic, and bugs without matching traffic can still be reported. This does
-              not affect traffic capture, manual linking, or viewing saved evidence. Applies to the next agent run;
+              TCP bugs, uncaptured traffic, and bugs without matching traffic can still be reported. This does not
+              affect traffic capture, manual linking, or viewing saved evidence. Applies to the next agent run;
               disabling immediately rejects new automatic links.
             </CardDescription>
           </CardHeader>

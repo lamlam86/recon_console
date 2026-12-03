@@ -2135,8 +2135,8 @@ export function SessionsTab({ taskId }: { taskId: string }) {
                 ) : (
                   <>
                     <strong>Soft deletion</strong> marks the intent as Deleted and records the reason. The intent node,
-                    execution records, registered facts, and bugs<strong> are all retained</strong>. The planner is
-                    told that the user deleted the intent and why, then replans accordingly.
+                    execution records, registered facts, and bugs<strong> are all retained</strong>. The planner is told
+                    that the user deleted the intent and why, then replans accordingly.
                   </>
                 )}
               </AlertDialogDescription>

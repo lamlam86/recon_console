@@ -676,7 +676,7 @@ test("setup token field is accessible, required, private, first, and gates submi
     assert.equal(evaluate(disabled, { loading: false, setupToken, password, confirm }), expected);
   }
   assert.match(ast.text, /docker compose logs ln-arc/);
-  assert.match(ast.text, /configured setup token/);
+  assert.match(ast.text, /configured setup\s+token/);
 });
 
 for (const replacementSucceeds of [true, false]) {

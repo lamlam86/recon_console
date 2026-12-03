@@ -315,8 +315,8 @@ export function UpdateCard() {
         <p className="text-xs text-muted-foreground">
           One-click updates depend on the supervisor script to restart the application. Launch LN-ARC with{" "}
           <span className="font-mono">start.sh</span> (or on Windows
-          <span className="font-mono"> start.bat</span>). Running the ln-arc binary directly will not restart it after it
-          exits.
+          <span className="font-mono"> start.bat</span>). Running the ln-arc binary directly will not restart it after
+          it exits.
         </p>
       </CardContent>
     </Card>

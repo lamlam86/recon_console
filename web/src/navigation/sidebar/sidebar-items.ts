@@ -1,14 +1,4 @@
-import {
-  Boxes,
-  ChartColumn,
-  Funnel,
-  House,
-  ListChecks,
-  Lock,
-  type LucideIcon,
-  Skull,
-  Sparkles,
-} from "lucide-react";
+import { Boxes, ChartColumn, Funnel, House, ListChecks, Lock, type LucideIcon, Skull, Sparkles } from "lucide-react";
 
 export type NavBadge = "new" | "soon";
 

@@ -8,7 +8,6 @@ import type { ChatMention } from "@/lib/chat-mentions";
 import { MOCK } from "@/lib/mock/enabled";
 import { mockHandle } from "@/lib/mock/handler";
 import type {
-  ActiveFindingRetest,
   Activity,
   Agent,
   AgentDetail,
@@ -33,20 +32,15 @@ import type {
   DeleteTaskOptions,
   DeleteTaskResult,
   Edge,
-  EvidenceBodyPreview,
   ExplorationNodePage,
   ExplorationNodeQuery,
   Finding,
   FindingAssetTree,
-  FindingDeepenResponse,
   FindingGroupsPage,
   FindingQuery,
-  FindingRetest,
   FindingStats,
   FindingStatus,
   FindingsPage,
-  FindingTraffic,
-  FindingTrafficDetail,
   IntentAsset,
   InterceptApprovalFilter,
   InterceptApprovalRow,
@@ -97,8 +91,6 @@ import type {
   Tool,
   ToolStat,
   TrafficDetail,
-  TrafficEvidenceRef,
-  TrafficEvidenceRole,
   TrafficHost,
   TrafficResp,
   UpdateCheck,
@@ -248,7 +240,10 @@ export const api = {
   initPassword: (password: string, setupToken: string) =>
     post<{ token: string }>("/auth/init", { password, setup_token: setupToken }),
   changePassword: (oldPassword: string, newPassword: string) =>
-    post<{ ok: boolean; token: string }>("/auth/change-password", { old_password: oldPassword, new_password: newPassword }),
+    post<{ ok: boolean; token: string }>("/auth/change-password", {
+      old_password: oldPassword,
+      new_password: newPassword,
+    }),
 
   // ---- tasks ----
   tasks: () =>
@@ -600,73 +595,6 @@ export const api = {
     get<Finding>(
       `/exploration/findings/${id}${contextTaskId ? `?context_task=${encodeURIComponent(contextTaskId)}` : ""}`,
     ),
-  findingTraffic: (id: string, contextTask?: string) =>
-    get<FindingTraffic>(
-      `/exploration/findings/${id}/traffic${contextTask ? `?context_task=${encodeURIComponent(contextTask)}` : ""}`,
-    ),
-  bindFindingTraffic: (id: string, traffic_refs: TrafficEvidenceRef[], contextTask?: string) =>
-    post<FindingTraffic>(
-      `/exploration/findings/${id}/traffic${contextTask ? `?context_task=${encodeURIComponent(contextTask)}` : ""}`,
-      { traffic_refs },
-    ),
-  editFindingTraffic: (
-    id: string,
-    bindingId: string,
-    version: number,
-    fields: { role: TrafficEvidenceRole; note: string },
-    contextTask?: string,
-  ) =>
-    patch<FindingTraffic>(
-      `/exploration/findings/${id}/traffic/${bindingId}${contextTask ? `?context_task=${encodeURIComponent(contextTask)}` : ""}`,
-      { version, ...fields },
-    ),
-  removeFindingTraffic: (id: string, bindingId: string, version: number, contextTask?: string) =>
-    del<FindingTraffic>(
-      `/exploration/findings/${id}/traffic/${bindingId}${contextTask ? `?context_task=${encodeURIComponent(contextTask)}` : ""}`,
-      { version },
-    ),
-  orderFindingTraffic: (id: string, binding_ids: string[], version: number, contextTask?: string) =>
-    http<FindingTraffic>(
-      `/exploration/findings/${id}/traffic/order${contextTask ? `?context_task=${encodeURIComponent(contextTask)}` : ""}`,
-      { method: "PUT", body: JSON.stringify({ binding_ids, version }) },
-    ),
-  findingTrafficDetail: (id: string, bindingId: string, contextTask?: string) =>
-    get<FindingTrafficDetail>(
-      `/exploration/findings/${id}/traffic/${bindingId}${contextTask ? `?context_task=${encodeURIComponent(contextTask)}` : ""}`,
-    ),
-  findingTrafficBody: (
-    id: string,
-    bindingId: string,
-    side: "request" | "response",
-    offset: number,
-    contextTask?: string,
-  ) =>
-    get<EvidenceBodyPreview>(
-      `/exploration/findings/${id}/traffic/${bindingId}/body?side=${side}&offset=${offset}${contextTask ? `&context_task=${encodeURIComponent(contextTask)}` : ""}`,
-    ),
-  downloadFindingTrafficBody: async (
-    id: string,
-    bindingId: string,
-    side: "request" | "response",
-    contextTask?: string,
-  ) => {
-    const token = getToken();
-    const response = await fetch(
-      `/api/exploration/findings/${id}/traffic/${bindingId}/body?side=${side}&download=1${contextTask ? `&context_task=${encodeURIComponent(contextTask)}` : ""}`,
-      { headers: token ? { Authorization: `Bearer ${token}` } : {} },
-    );
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({ error: "Download failed" }));
-      throw new Error(error.error ?? "Download failed");
-    }
-    const blob = await response.blob();
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `evidence-${bindingId}-${side}.bin`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  },
   // Finding lineage: the subgraph from this finding node back to the task's initial node (nodes + edges).
   findingLineage: (id: string) => get<{ nodes: TaskNode[]; edges: Edge[] }>(`/exploration/findings/${id}/lineage`),
   setFindingStatus: (id: string, status: FindingStatus) => patch<Finding>(`/exploration/findings/${id}`, { status }),
@@ -678,18 +606,6 @@ export const api = {
   ) => patch<Finding>(`/exploration/findings/${id}`, fields),
   // Delete a finding and its source exploration node, removing it from findings lists, task findings, and the graph.
   deleteFinding: (id: string) => del<{ deleted: boolean; id: number }>(`/exploration/findings/${id}`),
-  findingRetests: (id: string) =>
-    get<{ retests: FindingRetest[] }>(`/exploration/findings/${encodeURIComponent(id)}/retests`).then((r) =>
-      arr(r.retests),
-    ),
-  activeFindingRetests: () =>
-    get<{ retests: ActiveFindingRetest[] }>("/exploration/findings/retests/active").then((r) => arr(r.retests)),
-  startFindingRetest: (id: string, notes: string) =>
-    post<{ retest: FindingRetest; created: boolean }>(`/exploration/findings/${encodeURIComponent(id)}/retests`, {
-      notes,
-    }),
-  deepenFinding: (id: string, description: string) =>
-    post<FindingDeepenResponse>(`/exploration/findings/${id}/deepen`, { description }),
   intents: (task?: string) => get<TaskNode[]>(`/exploration/intents${tq(task)}`).then(arr),
   tokenStats: (task?: string) =>
     get<{ workers: TokenUsage[]; sessions: SessionTokenUsage[]; total: TokenTotal }>(

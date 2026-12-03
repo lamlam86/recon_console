@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"log"
 	"strings"
 	"time"
 
@@ -208,60 +207,6 @@ func (d *DB) DeleteNotificationChannel(ctx context.Context, id int64) error {
 		return ErrNotificationChannelNotFound
 	}
 	return nil
-}
-
-// RecordNotificationEventTx makes a best-effort event write in the caller's transaction.
-//
-// The only notification operation on the finding write path: one INSERT, no reads, channels,
-// or filter matching. Commit atomically records the finding and its notification event,
-// avoiding a commit-before-enqueue window that could permanently lose notifications.
-//
-// Two deliberate design choices:
-//
-// 1. SAVEPOINT: PostgreSQL aborts the entire transaction after any statement error;
-// subsequent statements, including COMMIT, fail. Ignoring an INSERT error and continuing
-// cannot work unless a savepoint isolates that statement's failure.
-// Without a savepoint, the whole transaction must roll back.
-//
-// 2. Whole-transaction rollback is wrong: notification is a convenience; recording findings is core.
-// Notification-table issues (unmigrated databases, transient disk errors) must not prevent saving findings.
-// Isolate the error, log it, and return false; finding persistence commits, at the cost of one notification.
-// Return bool instead of error so callers cannot mistake this for a finding-persistence failure.
-func RecordNotificationEventTx(ctx context.Context, tx *sql.Tx, kind string, findingID int64, snap notify.Snapshot) bool {
-	raw, err := json.Marshal(snap)
-	if err != nil {
-		log.Printf("[notify] Failed to serialize notification event finding=%d: %v", findingID, err)
-		return false
-	}
-	if _, err := tx.ExecContext(ctx, `SAVEPOINT notify_event`); err != nil {
-		log.Printf("[notify] Failed to create savepoint finding=%d: %v", findingID, err)
-		return false
-	}
-	if _, err := tx.ExecContext(ctx, `INSERT INTO notification_events(kind,finding_id,snapshot) VALUES($1,$2,$3)`,
-		kind, findingID, string(raw)); err != nil {
-		log.Printf("[notify] Failed to write notification event finding=%d (finding unaffected): %v", findingID, err)
-		// Roll back to the savepoint to recover the transaction from aborted state.
-		if _, rbErr := tx.ExecContext(ctx, `ROLLBACK TO SAVEPOINT notify_event`); rbErr != nil {
-			log.Printf("[notify] Failed to roll back to savepoint finding=%d: %v", findingID, rbErr)
-		}
-		return false
-	}
-	// Release the savepoint to avoid accumulating unused savepoints in long transactions.
-	_, _ = tx.ExecContext(ctx, `RELEASE SAVEPOINT notify_event`)
-	return true
-}
-
-// AddNotificationEvent is the standalone-transaction form of InsertNotificationEventTx, for callers
-// without an existing transaction (e.g. channel test messages, which have no real finding).
-func (d *DB) AddNotificationEvent(ctx context.Context, kind string, findingID int64, snap notify.Snapshot) (int64, error) {
-	raw, err := json.Marshal(snap)
-	if err != nil {
-		return 0, fmt.Errorf("Failed to serialize notification snapshot: %w", err)
-	}
-	var id int64
-	err = d.QueryRowContext(ctx, `INSERT INTO notification_events(kind,finding_id,snapshot) VALUES($1,$2,$3) RETURNING id`,
-		kind, findingID, string(raw)).Scan(&id)
-	return id, err
 }
 
 // FanOutPendingEvents expands undispatched finding events into delivery jobs for currently enabled channels,

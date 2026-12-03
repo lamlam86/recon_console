@@ -4,15 +4,7 @@ import * as React from "react";
 
 import Link from "next/link";
 
-import {
-  ArrowUpRightIcon,
-  ChevronRightIcon,
-  FileTextIcon,
-  FlaskConicalIcon,
-  RotateCcwIcon,
-  ShieldAlertIcon,
-  Trash2Icon,
-} from "lucide-react";
+import { ArrowUpRightIcon, ChevronRightIcon, FileTextIcon, ShieldAlertIcon, Trash2Icon } from "lucide-react";
 
 import { CopyButton } from "@/components/copy-button";
 import { Markdown } from "@/components/markdown";
@@ -33,10 +25,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Spinner } from "@/components/ui/spinner";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { statusMeta } from "@/lib/status";
-import type { ActiveFindingRetest, Finding, FindingStatus, Severity } from "@/lib/types";
+import type { Finding, FindingStatus, Severity } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export const SEVERITIES: Severity[] = ["critical", "high", "medium", "low"];
@@ -101,16 +92,13 @@ interface FindingsTableProps {
   saving: boolean;
   onSave: (finding: Finding) => void;
   onStatusChange: (finding: Finding, next: FindingStatus) => void;
-  onRetest: (finding: Finding) => void;
-  activeRetests: Record<string, ActiveFindingRetest>;
-  onDeepen: (finding: Finding) => void;
   onDelete: (finding: Finding) => void;
   /** Accessible select-all checkbox label, with wording specific to flat and grouped views. */
   selectAllLabel?: string;
 }
 
 // FindingsTable shares row rendering between flat and task-grouped views
-// (selection, expansion, inline name/status edits, retest, investigation, and deletion); only containers and pagination differ.
+// (selection, expansion, inline name/status edits, and deletion); only containers and pagination differ.
 export function FindingsTable({
   items,
   selectedIds,
@@ -124,9 +112,6 @@ export function FindingsTable({
   saving,
   onSave,
   onStatusChange,
-  onRetest,
-  activeRetests,
-  onDeepen,
   onDelete,
   selectAllLabel = "Select all on this page",
 }: FindingsTableProps) {
@@ -165,7 +150,6 @@ export function FindingsTable({
         {items.map((f) => {
           const rowKey = findingRowKey(f);
           const open = expandedKey === rowKey;
-          const retest = f.finding_id ? activeRetests[f.finding_id] : undefined;
           return (
             <React.Fragment key={rowKey}>
               <TableRow
@@ -290,7 +274,8 @@ export function FindingsTable({
                               <span className="break-all">
                                 {f.name || f.vulnclass || f.summary || `#${f.finding_id}`}
                               </span>
-                              ” will be permanently deleted from Bugs and the task Bugs tab. This action cannot be undone.
+                              ” will be permanently deleted from Bugs and the task Bugs tab. This action cannot be
+                              undone.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>

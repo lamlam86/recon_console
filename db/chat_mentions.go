@@ -40,13 +40,6 @@ func ValidChatMentionKind(kind string) bool {
 	return false
 }
 
-// SearchChatMentions searches the shared catalog, just like the asset/finding
-// pages. Values remain SQL parameters; %, _ and backslash are literal search text.
-func (d *DB) SearchChatMentions(ctx context.Context, kind, query string) ([]ChatMention, error) {
-	page, err := d.SearchChatMentionsPage(ctx, kind, query, "")
-	return page.Items, err
-}
-
 // SearchChatMentionsPage uses the last result's stable sort key rather than an
 // offset, so loading later pages does not repeatedly skip all earlier results.
 func (d *DB) SearchChatMentionsPage(ctx context.Context, kind, query, cursor string) (ChatMentionPage, error) {

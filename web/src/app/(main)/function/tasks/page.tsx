@@ -2091,8 +2091,7 @@ function DeleteOptionFields({
           <FieldContent>
             <FieldLabel htmlFor={`delete-all-${idPrefix}`}>Delete all</FieldLabel>
             <FieldDescription>
-              Select all linked data below, including assets, traffic, files, and LLM request/response
-              records.
+              Select all linked data below, including assets, traffic, files, and LLM request/response records.
             </FieldDescription>
           </FieldContent>
         </Field>
