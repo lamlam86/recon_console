@@ -1,6 +1,6 @@
 ---
 name: google-dork-pii
-description: Use when an authorized target's Google-indexed public documents must be checked for exposed lists of Vietnamese phone numbers or CCCD/CMND citizen IDs — run a scoped dork, triage each result read-only, and report only aggregate, redacted evidence.
+description: Use when an authorized target's Google-indexed public documents must be checked for exposed lists of Vietnamese phone numbers or CCCD/CMND citizen IDs — take the candidate URLs from `google-dork`, triage each document read-only, and report only aggregate, redacted evidence.
 ---
 
 # Google Dork → PII exposure confirmation
@@ -16,11 +16,16 @@ documents. It is **not** a data-extraction or people-search tool.
 ---
 
 
-Relationship to `self-exposure-audit`: that skill is metadata-only (filename and
-`HEAD`). This skill is the **content-confirmation** step for the same authorized
-domain. It may download a document, but only to count matches in memory; it still
-never stores a value or a body. Do not run it on a domain the other skill would
-reject.
+Place in the leak-search chain (shared rules with `google-dork` and `self-exposure-audit`):
+
+1. `google-dork` finds candidate URLs by **manual review or the `web_search` tool**
+   and writes `candidate-urls.csv`.
+2. `self-exposure-audit` is metadata-only (filename and `HEAD`).
+3. **This skill** is the optional **content-confirmation** step for the same
+   authorized domain and needs written authorization for content checks. It may
+   download a document anonymously, but only to count matches in memory; it never
+   stores a value or a body. Do not run it on a domain the other skills would
+   reject.
 
 ---
 
@@ -28,15 +33,15 @@ reject.
 
 | Allowed | Prohibited |
 |---|---|
-| Scoped `site:` dork via a real browser | Dorking third-party or unrelated domains |
+| Candidate URLs from `google-dork` (manual review or `web_search`) on the authorized domain | Scripted or automated querying of Google (violates the provider's terms), dorking third-party domains |
 | Anonymous `GET` of a result to confirm it is public | Auth bypass, cookies/tokens from the target, credential use |
 | In-memory text extraction and **counts** | Writing document bodies, full numbers, names, or addresses to disk/chat/report |
 | Masked samples (`09xxxxxx67`, `096xxxxxx234`) | Reproducing any full phone/CCCD/CMND value |
 | Stopping at `401/403/429` | Evading WAF, rotating proxies to defeat a block, bulk crawling |
 | Manual/authorized OCR of a scanned PDF | Automated OCR at scale or building a PII database |
 
-Rate-limit: keep the scanner delay ≥1 s per document; the dorker already pauses
-between pages. If Google or the target blocks you, stop and report the block.
+Rate-limit: keep the scanner delay ≥1 s per document. If the target blocks you
+(`401/403/429`) or a search engine shows a CAPTCHA, stop and report the block.
 
 ---
 
@@ -56,56 +61,44 @@ absolute skill path). Run them directly; do not modify them.
 
 ---
 
-## Step 2 — Run the scoped dork
+## Step 2 — Collect candidate URLs (manual, no automated Google)
 
-Start from one `site:` domain and a quoted OR group. The runner splits
-`(A OR B OR C)` into one query per branch while preserving `site:` — this is
-what keeps Google from silently dropping the site filter.
-
-```bash
-python3 "${SKILL_DIR}/scripts/google_dork.py" \
-  --query 'site:example.gov.vn ("CCCD" OR "số điện thoại" OR "SĐT") filetype:pdf' \
-  --num 40 --pages 4 --delay-min 2 --delay-max 4 \
-  --csv "$OUT/dork.csv" --json "$OUT/dork.json" \
-  --profile "${SKILL_DIR}/scripts/chrome-profile"
-```
-
-The bundled `scripts/chrome-profile` is a local-only browser profile. If it is
-missing, the script creates a fresh profile. If Google blocks headless with an
-"unusual traffic" page, rerun with:
+Use the `google-dork` skill. Build the scoped queries, then review them yourself in
+a browser or with the `web_search` tool. Do **not** script Google.
 
 ```bash
-python3 "${SKILL_DIR}/scripts/google_dork.py" ... \
-  --headful --wait-captcha 180
+python "${SKILL_DIR}/../google-dork/scripts/build_dorks.py" example.gov.vn --category docs
 ```
 
-and solve the CAPTCHA in the opened window, or use an authorized egress proxy
-with `--proxy http://host:port`. Do not rotate proxies to defeat a block.
+An identity-keyword query is allowed here only because the domain is authorized
+and the aim is to locate files for the data owner:
 
-Useful flags:
+```text
+site:example.gov.vn ("CCCD" OR "số điện thoại" OR "SĐT") filetype:pdf
+```
 
-| Situation | Flag |
-|---|---|
-| Google returns a consent page | handled automatically |
-| "unusual traffic" / `/sorry/` page | `--proxy http://host:port` (authorized egress) or stop |
-| Headless gets challenged in a container | `--xvfb` (needs `xvfb-run`) |
-| You must solve a CAPTCHA yourself | `--headful --wait-captcha 180` |
-| Google dropped `site:` on later pages | handled: retries with basic HTML (`gbv=1`) |
+Record every in-scope result that answers `200` to a read-only `HEAD` in
+`$OUT/candidates.csv`:
 
-The script prints each title + URL and writes both files. **Do not** open result
-URLs in the chat or paste document bodies into context.
+```csv
+title,url
+Danh sach (example),https://example.gov.vn/files/list.pdf
+```
 
-If the dork returns zero in-scope results, record that negative result and stop;
-do not broaden to other domains.
+(If `google-dork` already wrote `candidate-urls.csv`, copy it to `$OUT/candidates.csv`.)
+**Do not** open result URLs in the chat or paste document bodies into context.
+
+If there are zero in-scope results, record that negative result and stop; do not
+broaden to other domains.
 
 ---
 
 ## Step 3 — Triage the documents (read-only, redacted)
 
 ```bash
-python3 "${SKILL_DIR}/scripts/doc_pii_scan.py" \
+python "${SKILL_DIR}/scripts/doc_pii_scan.py" \
   --authorization "PO-2026-014" \
-  --input "$OUT/dork.csv" \
+  --input "$OUT/candidates.csv" \
   --site example.gov.vn \
   --max-bytes 20000000 --delay 1.0 \
   --out-dir "$OUT"
@@ -122,7 +115,7 @@ Outputs:
 Turn the counts into a risk judgement for the data owner:
 
 ```bash
-python3 "${SKILL_DIR}/scripts/pii_assess.py" \
+python "${SKILL_DIR}/scripts/pii_assess.py" \
   --input "$OUT/pii-scan.json" \
   --out "$OUT/pii-assessment.md" \
   --json "$OUT/pii-assessment.json"
@@ -239,26 +232,21 @@ Publish with the `recon-report` skill to **Tasks → Reports** (`reports/` +
 ## Dependencies and troubleshooting
 
 ```bash
-python3 -c "import playwright, pypdf; print('ok')" || {
-  python3 -m pip install --user playwright pypdf
-  python3 -m playwright install chromium
-}
+python -c "import pypdf; print('ok')" || python -m pip install --user pypdf
 ```
 
 | Symptom | Action |
 |---|---|
-| `Executable doesn't exist` (Playwright) | `python3 -m playwright install chromium` |
-| `xvfb-run: command not found` | use headless, or install `xvfb` (the Docker image includes it) |
-| Google `/sorry/` page | stop; optionally `--proxy` on an authorized egress, or `--headful --wait-captcha 180` |
+| `unsupported: pypdf not installed` | install `pypdf`; DOCX/XLSX/HTML/CSV/TXT work without it |
 | PDFs come back with `no_text` | scanned/image PDF; recommend authorized manual review, do not bulk OCR |
-| `unsupported: pypdf not installed` | install `pypdf`; other formats (DOCX/XLSX/HTML/CSV/TXT) work without it |
+| `blocked` with HTTP 401/403/429 | protected or rate-limited; stop, do not retry with credentials |
 | `private/loopback host blocked` | only for an authorized internal target: add `--allow-private` |
 | Huge/slow document | lower `--max-bytes`; `truncated: true` is reported and the verdict stays conservative |
 
 ## Final check
 
 - [ ] Authorization reference recorded; the domain is in task scope.
-- [ ] Dork stayed on the `site:` domain; no other domains were searched.
+- [ ] Candidates came from `google-dork` (manual or `web_search`); no automated Google querying; no other domains.
 - [ ] Every download was anonymous `GET`; `401/403/429` was not bypassed.
 - [ ] No document body and no full PII value in files, facts, or chat.
 - [ ] `pii-assessment.md` exists and its Critical/High rows are prioritised.

@@ -14,11 +14,17 @@ results for attack-surface exposure.
 - **Manual review** in a browser (or the `web_search` tool). Do not scrape Google
   or bypass CAPTCHA; automated querying violates the search provider's terms.
 - Read-only: review titles/snippets/URLs, then verify with `HEAD`/small `GET`.
-- **No PII harvesting.** Never build dorks for national IDs, phone lists, HR or
-  contract files, customer data, or personal information. If asked, refuse and
-  point to `self-exposure-audit` for the organization's own metadata-only check.
-- Do not download exposed documents, use credentials, or bypass authentication.
+- **No PII harvesting.** Never build dorks to collect personal data about people
+  (national IDs, phone lists, HR or contract files, customer data) or to look up an
+  individual. If asked, refuse. The one allowed case is an **authorized domain whose
+  owner wants its own exposed documents found**: use the metadata-only
+  `self-exposure-audit`, and only with written authorization hand the candidate
+  URLs to `google-dork-pii` (see Step 3.1). Values are never recorded.
+- This skill never downloads or opens documents. Content checks happen only in
+  `google-dork-pii`, anonymously, in memory, and never stored.
+- Do not use credentials or bypass authentication.
 - Redact secrets in notes/screenshots; report location and type only.
+- Stop at `401/403/429` or a CAPTCHA; do not retry, rotate proxies or evade.
 
 ## Step 1 — Scope
 
@@ -55,6 +61,17 @@ Verify live exposure with a read-only `HEAD` (or `GET` with a small range):
 - Redirect → check the target stays in scope.
 
 Feed confirmed URLs to `exposure-recon` and `exposure-assessment`.
+
+## Step 3.1 — Hand-off to the other leak skills
+
+Write every in-scope URL that answered `200` to `candidate-urls.csv` in the task
+working directory (header `title,url`; no snippets that contain personal data).
+
+| Next step | When | Skill |
+|---|---|---|
+| Classify by filename, check reachability and indexing | Always, own/authorized domain | `self-exposure-audit` |
+| Confirm whether a document exposes a list of people (counts only) | Documents (pdf/doc/xls/csv/txt) **and** written authorization for content checks | `google-dork-pii` (input: `candidate-urls.csv`) |
+| Score severity and priority | After any confirmed exposure | `exposure-assessment` |
 
 ## Step 4 — Triage and report
 
@@ -121,14 +138,15 @@ Rules:
 
 - Running queries without `site:` (unscoped results).
 - Scraping Google programmatically.
-- Opening/downloading sensitive documents.
+- Opening/downloading sensitive documents here (content checks belong to `google-dork-pii`).
 - Treating an indexed snippet as proof of current exposure.
-- Searching for personal data (prohibited).
+- Searching for personal data about people (prohibited).
 
 ## Checklist
 
 - [ ] Every query is scoped to the authorized domain.
-- [ ] Manual review only; no scraping.
-- [ ] No PII queries; secrets redacted.
+- [ ] Manual review (or `web_search`) only; no scraping.
+- [ ] No PII queries about individuals; secrets redacted.
 - [ ] Live status verified with read-only requests.
+- [ ] `candidate-urls.csv` written for the next skill; `google-dork-results.json` written for the report.
 - [ ] Findings and removal steps recorded.

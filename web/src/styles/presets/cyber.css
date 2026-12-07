@@ -3,7 +3,7 @@
    Converted from hex to oklch for Tailwind v4 compatibility
    ─────────────────────────────────────────────────────────────────────────── */
 
-:root:root {
+.dark {
   --radius: 0.375rem;
 
   /* Background: #171717 → oklch(0.118 0 0) */
@@ -73,7 +73,7 @@
 }
 
 /* Active navigation item: solid accent fill, as in the template */
-:root:root [data-sidebar="menu-button"][data-active]:not([data-active="false"]) {
+.dark [data-sidebar="menu-button"][data-active]:not([data-active="false"]) {
   background: #426cff;
   color: #fff;
 }

@@ -76,17 +76,19 @@ export function ThemeBootScript() {
         var rawSidebarVariant = readPreference("sidebar_variant", DEFAULTS.sidebar_variant);
         var rawSidebarCollapsible = readPreference("sidebar_collapsible", DEFAULTS.sidebar_collapsible);
 
-        // Single dark theme: stored mode/preset cookies are ignored.
-        var mode = DEFAULTS.theme_mode;
-        var preset = DEFAULTS.theme_preset;
+        var mode = readPreference("theme_mode", DEFAULTS.theme_mode);
+        var preset = readPreference("theme_preset", DEFAULTS.theme_preset);
         var font = rawFont || DEFAULTS.font;
         var contentLayout = rawContentLayout || DEFAULTS.content_layout;
         var navbarStyle = rawNavbarStyle || DEFAULTS.navbar_style;
         var sidebarVariant = rawSidebarVariant || DEFAULTS.sidebar_variant;
         var sidebarCollapsible = rawSidebarCollapsible || DEFAULTS.sidebar_collapsible;
 
-        root.classList.add("dark");
-        root.classList.remove("light");
+        if (mode === "dark") {
+          root.classList.add("dark");
+        } else {
+          root.classList.remove("dark");
+        }
         root.setAttribute("data-theme-mode", mode);
         root.setAttribute("data-theme-preset", preset);
         root.setAttribute("data-font", font);
@@ -95,7 +97,7 @@ export function ThemeBootScript() {
         root.setAttribute("data-sidebar-variant", sidebarVariant);
         root.setAttribute("data-sidebar-collapsible", sidebarCollapsible);
 
-        root.style.colorScheme = "dark";
+        root.style.colorScheme = mode === "dark" ? "dark" : "light";
 
       } catch (e) {
         console.warn("ThemeBootScript error:", e);

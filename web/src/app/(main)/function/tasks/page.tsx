@@ -791,6 +791,7 @@ export default function TasksPage() {
       <TaskBoard
         tasks={tasks}
         onManage={() => setManage(true)}
+        onRename={renameTask}
         createButton={
           <CreateTaskSheet
             tasks={tasks}

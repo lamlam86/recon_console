@@ -2,12 +2,10 @@
 
 import { Settings } from "lucide-react";
 
-import { useDisplaySettings } from "@/components/display-settings";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Slider } from "@/components/ui/slider";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { type FontKey, fontOptions } from "@/lib/fonts/registry";
 import type { ContentLayout, NavbarStyle, SidebarCollapsible } from "@/lib/preferences/layout";
@@ -30,7 +28,6 @@ export function LayoutControls() {
   const setSidebarCollapsible = usePreferencesStore((s) => s.setSidebarCollapsible);
   const font = usePreferencesStore((s) => s.font);
   const setFont = usePreferencesStore((s) => s.setFont);
-  const { brightness, setBrightness } = useDisplaySettings();
 
   const onContentLayoutChange = (layout: ContentLayout | "") => {
     if (!layout) return;
@@ -154,21 +151,6 @@ export function LayoutControls() {
                   OffCanvas
                 </ToggleGroupItem>
               </ToggleGroup>
-            </div>
-
-            <div className="space-y-1">
-              <Label className="font-medium text-xs">Brightness</Label>
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-muted-foreground">Screen level</span>
-                <span className="text-muted-foreground tabular-nums">{brightness}%</span>
-              </div>
-              <Slider
-                value={[brightness]}
-                min={60}
-                max={120}
-                step={5}
-                onValueChange={([value]) => setBrightness(value)}
-              />
             </div>
 
             <Button type="button" size="sm" variant="outline" className="w-full text-xs" onClick={handleRestore}>

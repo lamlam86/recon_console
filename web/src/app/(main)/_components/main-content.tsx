@@ -4,8 +4,8 @@ import { type ReactNode, useEffect, useState } from "react";
 
 import { usePathname } from "next/navigation";
 
-import { DisplaySettingsControl } from "@/components/display-settings";
 import { Separator } from "@/components/ui/separator";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { api } from "@/lib/api";
@@ -83,7 +83,7 @@ export function MainContent({ children }: { children: ReactNode }) {
             )}
             <UpdateBadge />
             <LayoutControls />
-            <DisplaySettingsControl />
+            <ThemeToggle />
             <AccountSwitcher users={[currentUser]} />
           </div>
         </div>

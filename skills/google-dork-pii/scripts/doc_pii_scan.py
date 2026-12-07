@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Redacted PII triage for publicly reachable documents (authorized targets only).
 
-Consumes the CSV/JSON output of google_dork.py (or explicit URLs), downloads each
+Consumes a candidate list (CSV/JSON with a `url` column, e.g. candidates.csv from google-dork) or explicit URLs, downloads each
 document with a bounded, read-only GET, extracts text **in memory**, and reports
 only aggregate evidence:
 
@@ -17,11 +17,11 @@ and masks the few number samples it does emit. Treat the output as evidence for 
 human/LLM judgment, not as a data extract.
 
 Usage:
-  python3 doc_pii_scan.py --authorization "PO-2026-014" \
-      --input recon/dork.csv --site example.gov.vn \
+  python doc_pii_scan.py --authorization "PO-2026-014" \
+      --input recon/candidates.csv --site example.gov.vn \
       --out-dir recon/gdork-pii
 
-  python3 doc_pii_scan.py --authorization "PO-2026-014" \
+  python doc_pii_scan.py --authorization "PO-2026-014" \
       --url https://target.example/doc.pdf --url https://target.example/list.xlsx
 
 Only use this against assets you are authorized to assess.
@@ -569,7 +569,7 @@ def main() -> int:
 
     ap = argparse.ArgumentParser(description="Redacted PII triage for authorized public documents.")
     ap.add_argument("--authorization", required=True, help="written authorization / ticket reference")
-    ap.add_argument("--input", help="google_dork.py output (.csv/.json) or a URL list")
+    ap.add_argument("--input", help="candidates.csv / candidate-urls.csv / .json with a url field, or a URL list")
     ap.add_argument("--url", action="append", help="explicit document URL (repeatable)")
     ap.add_argument("--site", help="authorized root domain; redirects outside it are blocked")
     ap.add_argument("--out-dir", default=".", help="directory for pii-scan.json / pii-scan.md")

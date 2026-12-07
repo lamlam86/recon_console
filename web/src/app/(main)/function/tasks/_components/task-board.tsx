@@ -4,17 +4,110 @@ import * as React from "react";
 
 import Link from "next/link";
 
-import { BugIcon, CalendarIcon, PinIcon, SearchIcon, Settings2Icon } from "lucide-react";
+import { BugIcon, CalendarIcon, PencilIcon, PinIcon, SearchIcon, Settings2Icon } from "lucide-react";
 
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
+import { Spinner } from "@/components/ui/spinner";
 import { api } from "@/lib/api";
 import { statusMeta } from "@/lib/status";
 import type { Task } from "@/lib/types";
 import { cn } from "@/lib/utils";
+
+function CardTitleEditor({ task, onRename }: { task: Task; onRename: (task: Task, name: string) => Promise<void> }) {
+  const [editing, setEditing] = React.useState(false);
+  const [name, setName] = React.useState(task.name ?? "");
+  const [saving, setSaving] = React.useState(false);
+  const inputRef = React.useRef<HTMLInputElement>(null);
+  const cancelOnBlurRef = React.useRef(false);
+
+  React.useEffect(() => {
+    if (!editing) setName(task.name ?? "");
+  }, [editing, task.name]);
+
+  async function finishEditing() {
+    if (cancelOnBlurRef.current) {
+      cancelOnBlurRef.current = false;
+      setName(task.name ?? "");
+      setEditing(false);
+      return;
+    }
+    const next = name.trim();
+    if (!next || next === task.name?.trim()) {
+      setName(task.name ?? "");
+      setEditing(false);
+      return;
+    }
+    setSaving(true);
+    try {
+      await onRename(task, next);
+      setEditing(false);
+    } catch {
+      requestAnimationFrame(() => inputRef.current?.focus());
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (editing) {
+    return (
+      <div className="flex min-w-0 items-center gap-1">
+        <Input
+          ref={inputRef}
+          value={name}
+          maxLength={200}
+          autoFocus
+          disabled={saving}
+          aria-label={`Task #${task.id} name`}
+          className="h-7 min-w-0 flex-1 px-2 font-semibold text-base"
+          onFocus={(event) => event.currentTarget.select()}
+          onClick={(event) => event.preventDefault()}
+          onChange={(event) => setName(event.target.value)}
+          onBlur={() => void finishEditing()}
+          onKeyDown={(event) => {
+            event.stopPropagation();
+            if (event.key === "Enter") {
+              event.preventDefault();
+              event.currentTarget.blur();
+            } else if (event.key === "Escape") {
+              event.preventDefault();
+              cancelOnBlurRef.current = true;
+              event.currentTarget.blur();
+            }
+          }}
+        />
+        {saving && <Spinner className="shrink-0" />}
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex min-w-0 items-center gap-1">
+      <div className="line-clamp-2 min-w-0 flex-1 font-semibold text-base leading-snug">
+        {task.name?.trim() ? task.name : <span className="text-muted-foreground">Untitled</span>}
+      </div>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-xs"
+        className="shrink-0 opacity-100 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
+        aria-label={`Rename task #${task.id}`}
+        title="Rename"
+        onClick={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          setName(task.name ?? "");
+          setEditing(true);
+        }}
+      >
+        <PencilIcon />
+      </Button>
+    </div>
+  );
+}
 
 // Card overview of tasks; bulk actions, categories and archives live in the manage view.
 
@@ -23,10 +116,17 @@ function fmtDate(unix?: number): string {
   return new Date(unix * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }
 
-function TaskCard({ task, bugs }: { task: Task; bugs: number }) {
+function TaskCard({
+  task,
+  bugs,
+  onRename,
+}: {
+  task: Task;
+  bugs: number;
+  onRename: (task: Task, name: string) => Promise<void>;
+}) {
   const total = task.goals_total ?? 0;
   const met = task.goals_met ?? 0;
-  const title = task.name || task.description;
   return (
     <Link href={`/function/tasks/detail?id=${task.id}`} className="group min-w-0">
       <Card className="h-full gap-3 rounded-lg px-4 transition-colors group-hover:bg-card-hover group-hover:ring-primary/60">
@@ -36,7 +136,7 @@ function TaskCard({ task, bugs }: { task: Task; bugs: number }) {
           <span className="ml-auto text-muted-foreground text-xs">#{task.id}</span>
         </div>
         <div className="min-w-0">
-          <div className="line-clamp-2 font-semibold text-base leading-snug">{title}</div>
+          <CardTitleEditor task={task} onRename={onRename} />
           <p className="mt-1 line-clamp-2 min-h-8 text-muted-foreground text-xs">{task.goal}</p>
         </div>
         <div className="mt-auto flex items-center gap-3">
@@ -64,10 +164,12 @@ export function TaskBoard({
   tasks,
   createButton,
   onManage,
+  onRename,
 }: {
   tasks: Task[];
   createButton: React.ReactNode;
   onManage: () => void;
+  onRename: (task: Task, name: string) => Promise<void>;
 }) {
   const [search, setSearch] = React.useState("");
   const [status, setStatus] = React.useState("all");
@@ -144,7 +246,7 @@ export function TaskBoard({
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
           {rows.map((task) => (
-            <TaskCard key={task.id} task={task} bugs={bugsByTask[task.id] ?? 0} />
+            <TaskCard key={task.id} task={task} bugs={bugsByTask[task.id] ?? 0} onRename={onRename} />
           ))}
         </div>
       )}
